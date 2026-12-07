@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { bareUrlPattern, trimBareUrl } from './doc-urls.mjs';
 
 function translatable(text) {
   if (!/[A-Za-z]{2,}/.test(text)) return false;
@@ -12,7 +13,11 @@ function translatable(text) {
   return true;
 }
 
-export function collectCommentUnits(files, tokenizer) {
+export function collectCommentUnits(
+  files,
+  tokenizer,
+  { legacyCommentMarkers = false } = {},
+) {
   const unitsById = new Map();
   const groups = new Map();
   for (const [path, buffer] of files) {
@@ -20,7 +25,11 @@ export function collectCommentUnits(files, tokenizer) {
     const comments = tokenizer.comments(buffer.toString('utf8'));
     const fileGroups = [];
     for (const comment of comments) {
-      const marker = comment.text.match(/^\/\/[/!]?/)[0];
+      // More than three consecutive slashes are a regular Zig line comment.
+      // Preserve the whole marker so translating its body cannot turn it into `///`.
+      const marker = comment.text.match(
+        legacyCommentMarkers ? /^\/\/[/!]?/ : /^\/\/!|^\/{2,}/,
+      )[0];
       const body = comment.text.slice(marker.length).replace(/^ /, '');
       const previous = fileGroups.at(-1);
       const between = previous
@@ -70,27 +79,19 @@ export function collectCommentUnits(files, tokenizer) {
   return { units: [...unitsById.values()], groups };
 }
 
+const protectedPartPattern = new RegExp(
+  `${/```[^\n]*\n[\s\S]*?```|`[^`\n]+`/.source}|${bareUrlPattern}`,
+  'gu',
+);
+
 function protectedParts(text, tokenizer) {
   const result = { fences: [], inline: [] };
-  for (const [part] of text.matchAll(
-    /```[^\n]*\n[\s\S]*?```|`[^`\n]+`|https?:\/\/[^\s<>\p{Script=Han}，。；：！？、）]+/gu,
-  )) {
+  for (const [part] of text.matchAll(protectedPartPattern)) {
     const fenced = part.match(/^```(zig)?\s*\n([\s\S]*?)```$/);
     if (!fenced) {
       if (part.startsWith('```')) result.fences.push(part);
-      else if (part.startsWith('http')) {
-        let url = part.replace(/[.,;:!?，。；：！？、）]+$/u, '');
-        for (const [open, close] of [
-          ['(', ')'],
-          ['[', ']'],
-        ]) {
-          const count = (char) =>
-            [...url].filter((value) => value === char).length;
-          while (url.endsWith(close) && count(close) > count(open))
-            url = url.slice(0, -1);
-        }
-        result.inline.push(url);
-      } else result.inline.push(part);
+      else
+        result.inline.push(part.startsWith('http') ? trimBareUrl(part) : part);
       continue;
     }
     const tokens = tokenizer

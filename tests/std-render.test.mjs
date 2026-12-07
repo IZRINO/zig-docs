@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { load } from 'cheerio';
 
 let runtimePromise;
 const fixtures = new WeakMap();
@@ -26,6 +27,139 @@ async function symbolFixture(runtime) {
   fixtures.set(runtime, fixture);
   return fixture;
 }
+
+async function chineseDeclaration(source, translations, name) {
+  const { loadRuntime } = await import('../scripts/lib/std-runtime.mjs');
+  const { collectCommentUnits, translateSources, writeTar } =
+    await import('../scripts/lib/comments.mjs');
+  const { createTokenizer } = await import('../scripts/lib/tokenizer.mjs');
+  const { renderDeclaration, rewriteLinks } =
+    await import('../scripts/lib/std-render.mjs');
+  const path = 'std/std.zig';
+  const files = new Map([
+    [path, Buffer.from(`pub const fixture = true;\n${source}`)],
+  ]);
+  const tokenizer = await createTokenizer();
+  const { units, groups } = collectCommentUnits(files, tokenizer);
+  const localized = translateSources(
+    files,
+    groups,
+    Object.fromEntries(
+      units.map(({ id, source }) => [id, translations[source]]),
+    ),
+    tokenizer,
+  );
+  const version = '0.17.1';
+  const runtime = await loadRuntime(writeTar(localized), version);
+  const { pages, anchors, targets } = await symbolFixture(runtime);
+  const declaration = runtime.declarations.get(runtime.findDeclaration(name));
+  assert.ok(declaration, `Missing fixture declaration: ${name}`);
+  const fragment = renderDeclaration(
+    runtime,
+    declaration,
+    runtime.roots.get(path),
+    'zh-cn',
+    anchors,
+  );
+  return load(
+    rewriteLinks(fragment, targets, pages, 'zh-cn', new Set(), version),
+    null,
+    false,
+  );
+}
+
+test('Chinese standard library prose keeps full-width punctuation outside a rendered external link', async () => {
+  const url =
+    'https://sourceware.org/gdb/onlinedocs/gdb/Separate-Debug-Files.html';
+  const original = `See ${url}.`;
+  const $ = await chineseDeclaration(
+    `/// ${original}\npub const separate_debug_files = true;\n`,
+    { [original]: `参见 ${url}。` },
+    'std.separate_debug_files',
+  );
+  const prose = $('.api-description p');
+  assert.equal(prose.find('a').attr('href'), url);
+  assert.equal(prose.find('a').text(), url);
+  assert.equal(prose.text(), `参见 ${url}。`);
+  assert.equal(prose.contents().last().text(), '。');
+});
+
+test('Chinese prose links URLs directly after a full-width colon or Han text without touching code or explicit links', async () => {
+  const topic =
+    'https://en.wikipedia.org/wiki/Specials_(Unicode_block)#Replacement_character';
+  const query = 'http://example.org/search?q=example%20term&limit=2';
+  const wrapped = 'https://example.org/spec';
+  const explicit = 'https://example.org/reference';
+  const original = [
+    `See: ${topic}.`,
+    `Compare ${query}.`,
+    `Read ${wrapped}.`,
+    `Keep \`${topic}\` and [reference](${explicit}).`,
+    '```',
+    topic,
+    '```',
+  ];
+  const translated = [
+    `参见：${topic}。`,
+    `对照${query}，并查看下方示例。`,
+    `阅读《${wrapped}》。`,
+    `保留 \`${topic}\` 和[参考资料](${explicit})。`,
+    '```',
+    topic,
+    '```',
+  ];
+  const $ = await chineseDeclaration(
+    `${original.map((line) => `/// ${line}`).join('\n')}\npub const url_example = true;\n`,
+    { [original.join('\n')]: translated.join('\n') },
+    'std.url_example',
+  );
+  const prose = $('.api-description');
+  assert.deepEqual(
+    prose
+      .find('a')
+      .map((_, link) => [[$(link).attr('href'), $(link).text()]])
+      .get(),
+    [
+      [topic, topic],
+      [query, query],
+      [wrapped, wrapped],
+      [explicit, '参考资料'],
+    ],
+  );
+  assert.equal(prose.find('code').first().text(), topic);
+  assert.equal(prose.find('pre').text().trim(), topic);
+});
+
+test('only exactly three slashes introduce API documentation in translated Zig sources', async () => {
+  const source = [
+    '//// Expect an element.',
+    'pub const four = 4;',
+    '///// Expect a sequence.',
+    'pub const five = 5;',
+    '/// / A real documentation line.',
+    'pub const three = 3;',
+  ].join('\n');
+  const translations = {
+    '/ Expect an element.': '/ 预期一个元素。',
+    'Expect an element.': '预期一个元素。',
+    '// Expect a sequence.': '// 预期为序列。',
+    'Expect a sequence.': '预期为序列。',
+    '/ A real documentation line.': '/ 有效的文档注释。',
+  };
+  const descriptions = await Promise.all(
+    ['four', 'five', 'three'].map(async (declaration) => {
+      const $ = await chineseDeclaration(
+        `${source}\n`,
+        translations,
+        `std.${declaration}`,
+      );
+      return $('.api-description p')
+        .map((_, paragraph) => $(paragraph).text())
+        .get();
+    }),
+  );
+  assert.deepEqual(descriptions, [[], [], ['/ 有效的文档注释。']]);
+});
 
 test('rewrite links resolves symbols and records upstream missing targets', async () => {
   const { rewriteLinks } = await import('../scripts/lib/std-render.mjs');

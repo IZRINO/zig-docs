@@ -1,10 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { readGrammar } from './lib/grammar.mjs';
+import { readGrammar, translateGrammarComments } from './lib/grammar.mjs';
 import { load } from 'cheerio';
 import assert from 'node:assert/strict';
 import { createTokenizer } from './lib/tokenizer.mjs';
-import { extractLangref, splitLangref } from './lib/langref.mjs';
+import {
+  extractLangref,
+  isReferenceGrammarBlock,
+  splitLangref,
+} from './lib/langref.mjs';
 import { readTar } from './lib/std-runtime.mjs';
 import { collectCommentUnits, translateSources } from './lib/comments.mjs';
 import {
@@ -20,6 +24,7 @@ import {
 const root = new URL('../', import.meta.url);
 const json = async (path) =>
   JSON.parse(await readFile(new URL(path, root), 'utf8'));
+const grammar = await readGrammar();
 async function validate(version) {
   const prefix = version === '0.17.0' ? '' : `${version}/`;
   const snapshot = await json(`upstream/${version}/manifest.json`);
@@ -65,7 +70,9 @@ async function validate(version) {
   const files = readTar(
     await readFile(new URL(`upstream/${version}/std/sources.tar`, root)),
   );
-  const { units, groups } = collectCommentUnits(files, tokenizer);
+  const { units, groups } = collectCommentUnits(files, tokenizer, {
+    legacyCommentMarkers: version === '0.17.0',
+  });
   const translations = await loadStandardTranslations(version);
   const { verbatim, protectedExceptions } =
     await loadTranslationPolicy(version);
@@ -184,18 +191,34 @@ async function validate(version) {
       `Code block count: ${meta.id}`,
     );
     for (let index = 0; index < originalBlocks.length; index++) {
-      assertRenderedBlockEquivalent(
-        e(originalBlocks[index]).text(),
-        z(translatedBlocks[index]).text(),
-        tokenizer,
-        approvedTextBlocks,
-        {
-          sourcePath: meta.sourcePath,
-          documentId: meta.id,
-          index,
-          sourceListing: e(originalBlocks[index]).hasClass('source-listing'),
-        },
-      );
+      const originalBlock = e(originalBlocks[index]);
+      const originalCode = originalBlock.text();
+      const translatedCode = z(translatedBlocks[index]).text();
+      if (
+        isReferenceGrammarBlock(
+          version,
+          meta.id,
+          originalBlock.prev('figcaption').text(),
+        )
+      ) {
+        assert.equal(
+          translatedCode,
+          translateGrammarComments(originalCode, grammar.translation),
+          'Rendered language reference grammar changed',
+        );
+      } else
+        assertRenderedBlockEquivalent(
+          originalCode,
+          translatedCode,
+          tokenizer,
+          approvedTextBlocks,
+          {
+            sourcePath: meta.sourcePath,
+            documentId: meta.id,
+            index,
+            sourceListing: originalBlock.hasClass('source-listing'),
+          },
+        );
       codeBlocks++;
     }
     if (meta.kind === 'std') {
@@ -254,7 +277,6 @@ for (const asset of introSnapshot.assets) {
     `Intro snapshot checksum: ${asset.file}`,
   );
 }
-const grammar = await readGrammar();
 const introEnglish = await json('content/en/intro/manifest.json');
 const introChinese = await json('content/zh-cn/intro/manifest.json');
 assert.deepEqual(

@@ -45,13 +45,19 @@ export async function loadTranslationPolicy(version = '0.17.0') {
     }
   }
   if (version !== '0.17.0') {
-    const additions = JSON.parse(
-      await readFile(
-        new URL(`../../translations/${version}/verbatim.json`, import.meta.url),
-        'utf8',
-      ),
+    const overrides = new URL(
+      `../../translations/${version}/`,
+      import.meta.url,
     );
-    Object.assign(verbatim, additions);
+    for (const [name, target] of [
+      ['verbatim.json', verbatim],
+      ['protected-exceptions.json', protectedExceptions],
+    ]) {
+      const additions = JSON.parse(
+        await readFile(new URL(name, overrides), 'utf8'),
+      );
+      Object.assign(target, additions);
+    }
   }
   return { verbatim, protectedExceptions };
 }

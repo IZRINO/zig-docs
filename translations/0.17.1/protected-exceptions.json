@@ -1,0 +1,37 @@
+{
+  "454f3147f4a4504bb21f": {
+    "reason": "保留 ASCII 图示的索引、布尔值、边框和箭头位置，仅翻译自然语言标签；补齐上游 See also 列表的反引号，不改动接口名称。 0.17.1 按站点等宽 ASCII 与中文回退字体的实际字宽微调标签间空格，其余图形字符保持不变。",
+    "sourceSha256": "454f3147f4a4504bb21feefb27ab007a6f2e835100b10a8019eef07cceedff51",
+    "translationSha256": "6da7155e7b240e555cb47806078d2a9fdba0204cfd1306937a3878ad34c94bb4",
+    "renderedTextBlocks": true
+  },
+  "0ffba21cc3faa8c1c628": {
+    "reason": "上游 std.os.SYS 前的反引号未闭合；中文补齐为 `std.os.SYS`，并保留 arch_bits 和 os/linux.zig 的原有出现次序。0.17.1 仅统一两处正文中的“编译时”。",
+    "sourceSha256": "0ffba21cc3faa8c1c62825cc45e0e486e7a18dfd111ab826204f80248636321c",
+    "translationSha256": "2e0a0e6ee79255f6d8b5fa1e0380699a35c6bbf097f83576d9c7e5d39ffeb96e"
+  },
+  "ef3412c409384e59634c": {
+    "reason": "排序 ASCII 图示中的自然语言标签已翻译；保留 null、索引、布尔值、比较值、连接线及箭头位置。上游 lowerBound 行内反引号未闭合，译文保留既有补齐修正。 0.17.1 按站点等宽 ASCII 与中文回退字体的实际字宽微调标签间空格，其余图形字符保持不变。",
+    "sourceSha256": "ef3412c409384e59634c69c34245ffdca95fe2e397a647463b460dc63d178386",
+    "translationSha256": "1078fc1a785fabf40ec20270ddeaf89f42526e1f59df47d8f0e8afd379f8c27d",
+    "renderedTextBlocks": true
+  },
+  "143583edff0814014bda": {
+    "reason": "排序 ASCII 图示中的自然语言标签已翻译；保留 null、索引、布尔值、比较值、连接线及箭头位置。上游 lowerBound 行内反引号未闭合，译文保留既有补齐修正。 0.17.1 按站点等宽 ASCII 与中文回退字体的实际字宽微调标签间空格，其余图形字符保持不变。",
+    "sourceSha256": "143583edff0814014bda2649cc577b05b56bd299aa15b3bd996eb6b1a81317d9",
+    "translationSha256": "1382a936d2c0b2bae8d4a83c332971c0f901ac4299cbe4a86edbe14b5c6985f3",
+    "renderedTextBlocks": true
+  },
+  "49909280dd258389e7be": {
+    "reason": "排序 ASCII 图示中的自然语言标签已翻译；保留 null、索引、布尔值、比较值、连接线及箭头位置。 0.17.1 按站点等宽 ASCII 与中文回退字体的实际字宽微调标签间空格，其余图形字符保持不变。",
+    "sourceSha256": "49909280dd258389e7bef4818b00feebbd1e3c74d53d6c3f20b14cb9474c2820",
+    "translationSha256": "93c70779b89c42011613e489f6db2c2163b471daea458b99431060762a1a2b70",
+    "renderedTextBlocks": true
+  },
+  "fa774610bf73539cb1f4": {
+    "reason": "排序 ASCII 图示中的自然语言标签已翻译；保留 null、索引、布尔值、比较值、连接线及箭头位置。 0.17.1 按站点等宽 ASCII 与中文回退字体的实际字宽微调标签间空格，其余图形字符保持不变。",
+    "sourceSha256": "fa774610bf73539cb1f425f51df231a7cac1528e111677c00562d766b8e3fc3a",
+    "translationSha256": "4192c1372e761716f3bd5152b27d15814fce20dace2545824e758eb0a2cdf490",
+    "renderedTextBlocks": true
+  }
+}

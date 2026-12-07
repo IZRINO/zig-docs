@@ -11,6 +11,12 @@ export function translateGrammar(source, translation) {
     translation.sourceHash,
     'Grammar source hash changed',
   );
+  return translateGrammarComments(source, translation);
+}
+
+// Also used by the Appendix, whose PEG source is independently pinned by
+// the language reference snapshot hash.
+export function translateGrammarComments(source, translation) {
   const verbatim = new Set(translation.verbatimComments);
   const used = new Set();
   const translated = source
@@ -34,6 +40,11 @@ export function translateGrammar(source, translation) {
       assert.ok(
         !/[\r\n]/.test(text),
         `Multiline grammar translation: ${comment}`,
+      );
+      assert.deepEqual(
+        text.match(/https?:\/\/\S+/g),
+        comment.match(/https?:\/\/\S+/g),
+        `Grammar comment URL changed: ${comment}`,
       );
       return `# ${text}`;
     })

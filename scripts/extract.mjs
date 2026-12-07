@@ -38,7 +38,9 @@ if (version === '0.17.0')
 
 const englishRuntime = await loadRuntime(undefined, version);
 const tokenizer = await createTokenizer();
-const { units, groups } = collectCommentUnits(englishRuntime.files, tokenizer);
+const { units, groups } = collectCommentUnits(englishRuntime.files, tokenizer, {
+  legacyCommentMarkers: version === '0.17.0',
+});
 const translations = await loadStandardTranslations(version);
 const { verbatim, protectedExceptions } = await loadTranslationPolicy(version);
 assertTranslationCoverage(

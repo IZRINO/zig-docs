@@ -1,5 +1,10 @@
 import { load } from 'cheerio';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import {
+  bareUrlAfterChinese,
+  chineseProseBoundary,
+  trimBareUrl,
+} from './doc-urls.mjs';
 import { categories, symbolHref } from './std-runtime.mjs';
 
 export function pageId(path) {
@@ -89,6 +94,56 @@ export function exactSourceHtml(html, source) {
   throw new Error('Source highlighting changes original source bytes');
 }
 
+const docProse = '.api-description, .api-parameters, .api-fields, dd';
+const skipProseElements = new Set(['a', 'pre', 'code']);
+
+function repairChineseProseLinks($) {
+  function visit(element) {
+    const contents = $(element).contents();
+    for (const node of contents) {
+      if (node.type !== 'tag' && node.type !== 'text') continue;
+      if (node.type === 'text') {
+        const text = node.data;
+        let start = 0;
+        let html = '';
+        for (const match of text.matchAll(bareUrlAfterChinese)) {
+          const url = trimBareUrl(match[0]);
+          if (url.endsWith('://')) continue;
+          const escapedUrl = escape(url);
+          html += `${escape(text.slice(start, match.index))}<a href="${escapedUrl}">${escapedUrl}</a>`;
+          start = match.index + url.length;
+        }
+        if (start) $(node).replaceWith(html + escape(text.slice(start)));
+        continue;
+      }
+      if (node.name === 'a') {
+        movePunctuationOutsideLink(node);
+      } else if (!skipProseElements.has(node.name)) {
+        visit(node);
+      }
+    }
+  }
+
+  function movePunctuationOutsideLink(element) {
+    const link = $(element);
+    const href = link.attr('href') ?? '';
+    const contents = link.contents();
+    if (
+      !/^https?:\/\//.test(href) ||
+      contents.length !== 1 ||
+      contents[0].type !== 'text' ||
+      link.text() !== href
+    )
+      return;
+    const end = href.search(chineseProseBoundary);
+    if (end <= href.indexOf('://') + 3) return;
+    link.attr('href', href.slice(0, end)).text(href.slice(0, end));
+    link.after(escape(href.slice(end)));
+  }
+
+  $(docProse).each((_, element) => visit(element));
+}
+
 export function rewriteLinks(
   html,
   symbolPages,
@@ -108,6 +163,7 @@ export function rewriteLinks(
     for (const key of Object.keys(element.attribs ?? {}))
       if (/^on/i.test(key)) $(element).removeAttr(key);
   });
+  if (locale === 'zh-cn' && version === '0.17.1') repairChineseProseLinks($);
   $('a[href]').each((_, element) => {
     const anchor = $(element);
     const href = anchor.attr('href');

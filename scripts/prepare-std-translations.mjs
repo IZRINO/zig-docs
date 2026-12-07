@@ -5,7 +5,9 @@ import { collectCommentUnits } from './lib/comments.mjs';
 
 const runtime = await loadRuntime();
 const tokenizer = await createTokenizer();
-const { units } = collectCommentUnits(runtime.files, tokenizer);
+const { units } = collectCommentUnits(runtime.files, tokenizer, {
+  legacyCommentMarkers: true,
+});
 await mkdir(new URL('../translations/std/', import.meta.url), {
   recursive: true,
 });

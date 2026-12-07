@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { enhanceCodeBlocks } from './code-frame.mjs';
+import { translateGrammarComments } from './grammar.mjs';
 
 const BLOCKS = new Set([
   'p',
@@ -35,6 +36,14 @@ const INLINE = new Set([
 const PROTECTED = new Set(['code', 'cite', 'kbd', 'samp']);
 const normalized = (s) => s.replace(/\s+/g, ' ').trim();
 const hash = (s) => createHash('sha256').update(s).digest('hex');
+
+export function isReferenceGrammarBlock(version, pageId, caption) {
+  return (
+    version === '0.17.1' &&
+    pageId === 'reference/Appendix' &&
+    caption.trim() === 'grammar.peg'
+  );
+}
 
 export function splitLangref(source, version = '0.17.0') {
   const $ = load(source);
@@ -154,7 +163,7 @@ export function codeTokens(source) {
   );
 }
 
-export function collectUnits(page) {
+export function collectUnits(page, { plainExamples = false } = {}) {
   const $ = load(page.html, null, false);
   const units = [];
   let index = 0;
@@ -218,6 +227,41 @@ export function collectUnits(page) {
       hash: hash(source),
       element: el,
       kind: 'comment',
+    });
+  }
+  // Append units for plain example captions and C comments so existing
+  // source IDs remain stable.
+  if (plainExamples) {
+    $('figcaption.zig-cap > cite.file').each((_, el) => {
+      const source = normalized($(el).text());
+      // Natural-language captions are not filenames or Zig identifiers.
+      if (!/^[A-Za-z]+(?: [A-Za-z]+)+$/.test(source)) return;
+      units.push({
+        key: `${page.id}::text:${index++}`,
+        source,
+        html: $(el).html(),
+        hash: hash(source),
+        element: el,
+        kind: 'text',
+      });
+    });
+    $('figure:has(> .c-cap) > pre > code').each((_, el) => {
+      const [node] = el.children;
+      if (el.children.length !== 1 || node.type !== 'text') return;
+      for (const match of node.data.matchAll(
+        /"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g,
+      )) {
+        const [source] = match;
+        if (!source.startsWith('//') || !/[A-Za-z]/.test(source)) continue;
+        units.push({
+          key: `${page.id}::comment:${index++}`,
+          source,
+          hash: hash(source),
+          element: node,
+          offset: match.index,
+          kind: 'comment',
+        });
+      }
     });
   }
   return { $, units };
@@ -297,7 +341,10 @@ export async function extractLangref(options = {}) {
   const missing = [];
   let translated = 0;
   for (const page of pages) {
-    const { $, units } = collectUnits(page);
+    const { $, units } = collectUnits(page, {
+      plainExamples: version === '0.17.1',
+    });
+    const plainCodeEdits = new Map();
     for (const unit of units) {
       if (baseline.units[unit.key] !== unit.hash)
         throw new Error(
@@ -327,9 +374,74 @@ export async function extractLangref(options = {}) {
           !entry.startsWith(unit.source.match(/^\/\/[!/]?/)[0])
         )
           throw new Error(`Comment line or delimiter mismatch: ${unit.key}`);
-        $(unit.element).text(entry);
-      } else $(unit.element).html(translateFragment(unit.html, entry));
+        if (unit.offset === undefined) $(unit.element).text(entry);
+        else {
+          const edits = plainCodeEdits.get(unit.element) ?? [];
+          edits.push({ start: unit.offset, length: unit.source.length, entry });
+          plainCodeEdits.set(unit.element, edits);
+        }
+      } else {
+        const element = $(unit.element).html(
+          translateFragment(unit.html, entry),
+        );
+        if (
+          version === '0.17.1' &&
+          page.id === 'reference/Builtin-Functions' &&
+          unit.source === '<0/> must be <1/>'
+        ) {
+          // The two cmpxchg alignment paragraphs wrap the English sentence's
+          // period in <code>. Leave the expression and its token spans intact.
+          const code = element.children('code').last();
+          if (code.text() === '>= @sizeOf(T).') {
+            const end = code.contents().last().get(0);
+            if (end?.type !== 'text' || !end.data.endsWith('.'))
+              throw new Error(
+                `Unexpected alignment expression markup: ${unit.key}`,
+              );
+            end.data = end.data.slice(0, -1);
+          }
+        }
+      }
       translated++;
+    }
+    for (const [node, edits] of plainCodeEdits)
+      for (const { start, length, entry } of edits.reverse())
+        node.data =
+          node.data.slice(0, start) + entry + node.data.slice(start + length);
+    const original = load(page.html, null, false);
+    const before = original('pre').toArray();
+    const after = $('pre').toArray();
+    if (before.length !== after.length)
+      throw new Error(`Code block count changed: ${page.id}`);
+    for (let i = 0; i < before.length; i++) {
+      const left = original(before[i]).text();
+      const right = $(after[i]).text();
+      if (
+        isReferenceGrammarBlock(
+          version,
+          page.id,
+          original(before[i]).prev('figcaption').text(),
+        )
+      ) {
+        const code = $(after[i]).children('code');
+        const [text] = code.contents().toArray();
+        if (code.contents().length !== 1 || text.type !== 'text')
+          throw new Error('Unexpected Appendix grammar markup');
+        const grammar = JSON.parse(
+          await readFile(
+            path.join(translationsDir, 'intro/grammar.zh-cn.json'),
+            'utf8',
+          ),
+        );
+        text.data = translateGrammarComments(left, grammar);
+        continue;
+      }
+      if (
+        JSON.stringify(codeTokens(left)) !== JSON.stringify(codeTokens(right))
+      )
+        throw new Error(`Non-comment code changed: ${page.id} block ${i}`);
+      if (left.split('\n').length !== right.split('\n').length)
+        throw new Error(`Source line count changed: ${page.id} block ${i}`);
     }
     const localized = {
       ...page,
@@ -363,21 +475,6 @@ export async function extractLangref(options = {}) {
           ) === 'string',
       ).length,
     };
-    const original = load(page.html, null, false);
-    const before = original('pre').toArray();
-    const after = $('pre').toArray();
-    if (before.length !== after.length)
-      throw new Error(`Code block count changed: ${page.id}`);
-    for (let i = 0; i < before.length; i++) {
-      const left = original(before[i]).text();
-      const right = $(after[i]).text();
-      if (
-        JSON.stringify(codeTokens(left)) !== JSON.stringify(codeTokens(right))
-      )
-        throw new Error(`Non-comment code changed: ${page.id} block ${i}`);
-      if (left.split('\n').length !== right.split('\n').length)
-        throw new Error(`Source line count changed: ${page.id} block ${i}`);
-    }
     if (write) {
       page.html = await enhanceCodeBlocks(page.html, { locale: 'en' });
       localized.html = await enhanceCodeBlocks(localized.html, {
