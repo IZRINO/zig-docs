@@ -24,3 +24,13 @@ const head = Astro.locals.starlightRoute.head;
   type="font/woff2"
   crossorigin="anonymous"
 />
+<script is:inline>
+  (() => {
+    try {
+      const open = localStorage.getItem('zig-docs-toc-open') === 'true';
+      document.documentElement.dataset.tocOpen = open ? 'true' : 'false';
+    } catch {
+      document.documentElement.dataset.tocOpen = 'false';
+    }
+  })();
+</script>

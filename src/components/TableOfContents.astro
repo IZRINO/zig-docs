@@ -7,19 +7,142 @@ const { locale, id, version } = currentDocument(Astro.url.pathname);
 const meta = (await manifest(locale, version)).find((doc) => doc.id === id);
 const compact = meta?.kind === 'std' && (meta.symbols?.length ?? 0) > 200;
 const title = locale === 'en' ? 'API index' : '接口索引';
+const drawerTitle = compact
+  ? title
+  : Astro.locals.t('tableOfContents.onThisPage');
+const showLabel = locale === 'en' ? 'Show table of contents' : '显示本页目录';
+const hideLabel = locale === 'en' ? 'Hide table of contents' : '隐藏本页目录';
 ---
 
-{
-  compact ? (
-    <nav class="compact-api-toc" aria-labelledby="api-index-desktop-title">
-      <h2 id="api-index-desktop-title">{title}</h2>
-      <div class="api-index-sections">
-        <a href="#_top">{locale === 'en' ? 'Overview' : '概览'}</a>
-        <a href="#source">{locale === 'en' ? 'Source code' : '源码'}</a>
-      </div>
-      <ApiIndex locale={locale} rootAnchor={meta.symbols![0].anchor} />
-    </nav>
-  ) : (
-    <DefaultTableOfContents />
-  )
-}
+<zig-floating-toc
+  id="zig-floating-toc"
+  class="floating-toc"
+  data-show-title={showLabel}
+  data-hide-title={hideLabel}
+>
+  <div class="floating-toc-header">
+    <span class="floating-toc-title">{drawerTitle}</span>
+    <button
+      type="button"
+      class="floating-toc-close"
+      data-toc-close
+      aria-label={hideLabel}
+      title={hideLabel}
+    >
+      <svg
+        aria-hidden="true"
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        stroke-linecap="round"
+      >
+        <path d="M4 4l8 8M12 4l-8 8"></path>
+      </svg>
+    </button>
+  </div>
+  <div class="floating-toc-body">
+    {
+      compact ? (
+        <nav class="compact-api-toc" aria-labelledby="api-index-desktop-title">
+          <h2 id="api-index-desktop-title" class="sr-only">
+            {title}
+          </h2>
+          <div class="api-index-sections">
+            <a href="#_top">{locale === 'en' ? 'Overview' : '概览'}</a>
+            <a href="#source">{locale === 'en' ? 'Source code' : '源码'}</a>
+          </div>
+          <ApiIndex locale={locale} rootAnchor={meta.symbols![0].anchor} />
+        </nav>
+      ) : (
+        <DefaultTableOfContents />
+      )
+    }
+  </div>
+</zig-floating-toc>
+
+<script>
+  class ZigFloatingToc extends HTMLElement {
+    storageKey = 'zig-docs-toc-open';
+    controller?: AbortController;
+
+    connectedCallback() {
+      this.controller?.abort();
+      this.controller = new AbortController();
+      const options = { signal: this.controller.signal };
+      const toggle =
+        document.querySelector<HTMLButtonElement>('[data-toc-toggle]');
+      const close = this.querySelector<HTMLButtonElement>('[data-toc-close]');
+
+      const apply = (open: boolean, persist = false) => {
+        document.documentElement.dataset.tocOpen = open ? 'true' : 'false';
+        this.inert = !open;
+        if (toggle) {
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+          const nextTitle = open
+            ? this.dataset.hideTitle
+            : this.dataset.showTitle;
+          if (nextTitle) toggle.title = nextTitle;
+        }
+        if (persist) {
+          try {
+            localStorage.setItem(this.storageKey, open ? 'true' : 'false');
+          } catch {
+            // Ignore storage errors in restricted browsing contexts.
+          }
+        }
+      };
+
+      let initial = document.documentElement.dataset.tocOpen === 'true';
+      try {
+        initial = localStorage.getItem(this.storageKey) === 'true';
+      } catch {
+        // Fallback to dataset attribute set during head initialization.
+      }
+      apply(initial, false);
+
+      toggle?.addEventListener(
+        'click',
+        () => {
+          const next = document.documentElement.dataset.tocOpen !== 'true';
+          apply(next, true);
+        },
+        options,
+      );
+
+      close?.addEventListener(
+        'click',
+        () => {
+          apply(false, true);
+          toggle?.focus();
+        },
+        options,
+      );
+
+      window.addEventListener(
+        'keydown',
+        (event) => {
+          if (
+            event.key !== 'Escape' ||
+            document.documentElement.dataset.tocOpen !== 'true'
+          )
+            return;
+          if (!this.contains(document.activeElement)) return;
+          apply(false, true);
+          toggle?.focus();
+        },
+        options,
+      );
+    }
+
+    disconnectedCallback() {
+      this.controller?.abort();
+    }
+  }
+
+  if (!customElements.get('zig-floating-toc')) {
+    customElements.define('zig-floating-toc', ZigFloatingToc);
+  }
+</script>

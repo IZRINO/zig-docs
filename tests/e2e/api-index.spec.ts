@@ -20,7 +20,12 @@ for (const locale of ['en', 'zh-cn']) {
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(`${base}/${locale}/std/c/`);
+    const toggle = page.locator('[data-toc-toggle]');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const index = page.locator('.compact-api-toc zig-api-index');
+    await expect(index).toBeVisible();
     await expect(index).toHaveAttribute('data-ready', 'true');
     await expect(index).toHaveAttribute(
       'data-total',

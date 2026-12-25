@@ -237,6 +237,80 @@ test('字号控件显示当前百分比并保留语义状态', async ({ page }) 
   ).toHaveCount(0);
 });
 
+test('宽屏右侧目录默认隐藏不占正文宽度，支持悬浮开关、记忆状态与无遮挡阅读', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto(`${base}/zh-cn/0.17.1/reference/Operators/`);
+  await page.evaluate(() => localStorage.removeItem('zig-docs-toc-open'));
+  await page.reload();
+
+  const toggle = page.getByRole('button', { name: '本页目录', exact: true });
+  const sidebar = page.locator('.right-sidebar');
+  const drawer = page.locator('#zig-floating-toc');
+  const mainPane = page.locator('.main-pane');
+
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar).toBeHidden();
+  await expect(drawer).toHaveAttribute('inert', '');
+
+  const closedLayout = await page.evaluate(() => {
+    const pane = document.querySelector('.main-pane')!.getBoundingClientRect();
+    const metaLink = document
+      .querySelector('.document-meta a')!
+      .getBoundingClientRect();
+    const wrapper = document
+      .querySelector('.doc-content .table-wrapper')!
+      .getBoundingClientRect();
+    return {
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+      paneWidth: pane.width,
+      metaRight: metaLink.right,
+      wrapperRight: wrapper.right,
+      viewportWidth: window.innerWidth,
+    };
+  });
+  expect(closedLayout.overflow).toBe(false);
+  expect(closedLayout.paneWidth).toBeGreaterThan(1100);
+  expect(closedLayout.metaRight).toBeLessThanOrEqual(
+    closedLayout.viewportWidth,
+  );
+  expect(closedLayout.wrapperRight).toBeLessThanOrEqual(
+    closedLayout.viewportWidth,
+  );
+
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(sidebar).toBeVisible();
+  await expect(drawer).not.toHaveAttribute('inert', '');
+  await expect(drawer.getByRole('link', { name: '运算符表' })).toBeVisible();
+
+  const openPaneWidth = await mainPane.evaluate(
+    (el) => el.getBoundingClientRect().width,
+  );
+  expect(openPaneWidth).toBeCloseTo(closedLayout.paneWidth, 0);
+
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(sidebar).toBeVisible();
+
+  await drawer.getByRole('link', { name: '运算符表' }).focus();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar).toBeHidden();
+  await expect(toggle).toBeFocused();
+
+  await toggle.click();
+  await expect(sidebar).toBeVisible();
+  await page.getByRole('button', { name: '隐藏本页目录' }).click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar).toBeHidden();
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(sidebar).toBeHidden();
+});
+
 for (const width of [390, 768, 1004, 1440]) {
   test(`${width}px 开源字体、双语布局、主题和资源载荷`, async ({
     page,
