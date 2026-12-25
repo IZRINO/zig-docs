@@ -79,9 +79,9 @@
     
     <h1 class="title">代码示例</h1>
     <ul>
-<li><a href="#hello">Hello world</a></li><li><a href="#ext">调用外部库函数</a></li><li><a href="#leak">内存泄漏检测</a></li><li><a href="#c-interop">与 C 互操作</a></li><li><a href="#zigg-zagg">Zigg Zagg</a></li><li><a href="#generic">泛型类型</a></li><li><a href="#curl">在 Zig 中使用 cURL</a></li></ul>
+<li><a href="#hello">Hello World</a></li><li><a href="#ext">调用外部库函数</a></li><li><a href="#leak">内存泄漏检测</a></li><li><a href="#c-interop">与 C 互操作</a></li><li><a href="#zigg-zagg">Zigg Zagg</a></li><li><a href="#generic">泛型类型</a></li><li><a href="#curl">在 Zig 中使用 cURL</a></li></ul>
     
-    <h1 id="hello">Hello world</h1><p>打印 hello world 的最小示例。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">hello-world.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+    <h1 id="hello">Hello World</h1><p>打印 Hello World 的最小示例。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">hello-world.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 <span class="tok-kw">const</span> Io = std.Io;
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>(init: std.process.Init) !<span class="tok-type">void</span> {
@@ -89,7 +89,7 @@
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig build-exe hello-world.zig</kbd>
 $ <kbd>./hello-world</kbd>
 hello world!
-</samp></pre></figure><p></p><h1 id="ext">调用外部库函数</h1><p>所有系统 API 函数都可以用这种方式调用，无需库绑定就能与它们交互。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">windows-msgbox.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> win = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>).os.windows;
+</samp></pre></figure><p></p><h1 id="ext">调用外部库函数</h1><p>所有系统 API 函数都能这样直接调用，无需任何库绑定就能与它们交互。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">windows-msgbox.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> win = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>).os.windows;
 
 <span class="tok-kw">extern</span> <span class="tok-str">"user32"</span> <span class="tok-kw">fn</span> <span class="tok-fn">MessageBoxA</span>(?win.HWND, [*:<span class="tok-number">0</span>]<span class="tok-kw">const</span> <span class="tok-type">u8</span>, [*:<span class="tok-number">0</span>]<span class="tok-kw">const</span> <span class="tok-type">u8</span>, <span class="tok-type">u32</span>) <span class="tok-kw">callconv</span>(.winapi) <span class="tok-type">i32</span>;
 
@@ -136,7 +136,7 @@ thread 2642855 panic: reached unreachable code
     asm volatile (switch (native_arch) {
     ^
 (process terminated by signal)
-</samp></pre></figure><p></p><h1 id="c-interop">与 C 互操作</h1><p>导入 C 头文件，并同时链接 libc 和 raylib 的示例。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">c-interop.zig</cite></figcaption><pre><code><span class="tok-comment">// build with `zig build-exe c-interop.zig -lc -lraylib`</span>
+</samp></pre></figure><p></p><h1 id="c-interop">与 C 互操作</h1><p>演示如何直接导入 C 头文件，并同时链接 libc 和 raylib。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">c-interop.zig</cite></figcaption><pre><code><span class="tok-comment">// build with `zig build-exe c-interop.zig -lc -lraylib`</span>
 <span class="tok-kw">const</span> ray = <span class="tok-builtin">@cImport</span>({
     <span class="tok-builtin">@cInclude</span>(<span class="tok-str">"raylib.h"</span>);
 });
@@ -190,7 +190,7 @@ info: 13
 info: 14
 info: ZiggZagg
 info: 16
-</samp></pre></figure><p></p><h1 id="generic">泛型类型</h1><p>在 Zig 中，类型是编译时值，我们通过返回类型的函数来实现泛型算法和数据结构。本例实现了一个简单的泛型队列，并测试它的行为。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">generic-type.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</samp></pre></figure><p></p><h1 id="generic">泛型类型</h1><p>在 Zig 里，类型本身就是编译时值，我们通过返回类型的函数来实现泛型算法和数据结构。这个示例实现了一个简单的泛型队列，并测试了它的行为。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">generic-type.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">Queue</span>(<span class="tok-kw">comptime</span> Child: <span class="tok-type">type</span>) <span class="tok-type">type</span> {
     <span class="tok-kw">return</span> <span class="tok-kw">struct</span> {

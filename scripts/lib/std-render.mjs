@@ -213,7 +213,7 @@ export function renderDeclaration(
       '容器',
       '变量',
       '函数',
-      '原始类型',
+      '基本类型',
       '错误集合',
       '常量',
       '别名',

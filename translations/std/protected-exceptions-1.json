@@ -2,18 +2,18 @@
   "0ffba21cc3faa8c1c628": {
     "reason": "上游 std.os.SYS 前的反引号未闭合；中文补齐为 `std.os.SYS`，并保留 arch_bits 和 os/linux.zig 的原有出现次序。",
     "sourceSha256": "0ffba21cc3faa8c1c62825cc45e0e486e7a18dfd111ab826204f80248636321c",
-    "translationSha256": "14cec7a64144ac4dbaeb9107e351a9dd7395911ba971815e2909bfabbfd57368"
+    "translationSha256": "742e84fa22ace49f55089f2aa927b53bc90d86133d573aa8f68b7906b25bd118"
   },
   "143583edff0814014bda": {
-    "reason": "排序 ASCII 图示中的自然语言标签已翻译；保留 null、索引、布尔值、比较值、连接线及箭头位置。上游 lowerBound 行内反引号未闭合，译文保留既有补齐修正。",
+    "reason": "排序 ASCII 图示中的自然语言标签已翻译；保留 null、索引、布尔值、比较值、连接线及箭头位置。上游 lowerBound 行内反引号未闭合，译文保留既有补齐修正，并按站点等宽 ASCII 与中文回退字体的实际字宽微调标签间空格。",
     "sourceSha256": "143583edff0814014bda2649cc577b05b56bd299aa15b3bd996eb6b1a81317d9",
-    "translationSha256": "9b3ea00d9946f89fce603f4379e8b3da9be426db4022d7d3bbd124963da768cc",
+    "translationSha256": "193ebb25ffb07f3dbf96b0ce3d40851a1a68dc5ea4a9fa0cc77570cabb9655e5",
     "renderedTextBlocks": true
   },
   "ef3412c409384e59634c": {
-    "reason": "排序 ASCII 图示中的自然语言标签已翻译；保留 null、索引、布尔值、比较值、连接线及箭头位置。上游 lowerBound 行内反引号未闭合，译文保留既有补齐修正。",
+    "reason": "排序 ASCII 图示中的自然语言标签已翻译；保留 null、索引、布尔值、比较值、连接线及箭头位置。上游 lowerBound 行内反引号未闭合，译文保留既有补齐修正，并按站点等宽 ASCII 与中文回退字体的实际字宽微调标签间空格。",
     "sourceSha256": "ef3412c409384e59634c69c34245ffdca95fe2e397a647463b460dc63d178386",
-    "translationSha256": "db9271fd7ab1a6a25563d02dbbbb41972f50ab0b14edc4c8985b2f72444d054e",
+    "translationSha256": "6bc2cbddaec7c06a3afa89dfd453c2518735bfac26ebd75abe2a392e16c7fc57",
     "renderedTextBlocks": true
   },
   "5de9c76d7845cfeceb5a": {

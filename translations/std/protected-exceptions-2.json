@@ -10,15 +10,15 @@
     "translationSha256": "d71869785b96f479b0ca0e52288f44ccae920c5727cb6d2a6f433ee96677f991"
   },
   "fa774610bf73539cb1f4": {
-    "reason": "排序 ASCII 图示中的自然语言标签已翻译；保留 null、索引、布尔值、比较值、连接线及箭头位置。",
+    "reason": "排序 ASCII 图示中的自然语言标签已翻译；保留 null、索引、布尔值、比较值、连接线及箭头位置。按站点等宽 ASCII 与中文回退字体的实际字宽微调标签间空格，其余图形字符保持不变。",
     "sourceSha256": "fa774610bf73539cb1f425f51df231a7cac1528e111677c00562d766b8e3fc3a",
-    "translationSha256": "71271500fdb6542370142e6af7c57f0cc7a7d5bddf8d8ff0c1feded77c9db15b",
+    "translationSha256": "32773c564b626e6e505fb51431a95ce951ab2f5e9e855f3ccbf0d1fec0f6a426",
     "renderedTextBlocks": true
   },
   "454f3147f4a4504bb21f": {
-    "reason": "排序 ASCII 图示中的自然语言标签已翻译；保留 null、索引、布尔值、比较值、连接线及箭头位置。",
+    "reason": "保留 ASCII 图示的索引、布尔值、边框和箭头位置，仅翻译自然语言标签；补齐上游 See also 列表的反引号，不改动接口名称。按站点等宽 ASCII 与中文回退字体的实际字宽微调标签间空格，其余图形字符保持不变。",
     "sourceSha256": "454f3147f4a4504bb21feefb27ab007a6f2e835100b10a8019eef07cceedff51",
-    "translationSha256": "fdff566da987d05f97cc89fcb6261ecb45ff4e234e7c92ffbe6e4420bc6bf509",
+    "translationSha256": "d0b85af2e9fc1dff8487a51cf88ab67a7d9d41b1b67a8ddaa29b50ed72a641b0",
     "renderedTextBlocks": true
   }
 }

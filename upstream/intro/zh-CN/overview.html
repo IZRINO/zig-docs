@@ -79,23 +79,23 @@
     
     <h1 class="title">深入了解</h1>
     
-    <h1>特性亮点</h1><h2 id="small-simple-language">小巧而简单的语言</h2><p>把精力放在调试应用上，而不是调试你对编程语言的理解。</p><p>Zig 的全部语法由一个 <a href="https://ziglang.org/documentation/master/#Grammar">580 行的 PEG 语法文件</a>规定。</p><p>Zig <strong>没有隐式控制流</strong>，没有隐式内存分配，没有预处理器，也没有宏。如果一段 Zig 代码看起来不像是跳转去调用某个函数，那它就确实没有调用。这意味着你可以确定，下面的代码只会先调用 <code>foo()</code>，再调用 <code>bar()</code>；即使不知道其中任何东西的类型，这一点也有保证：</p><pre><code class="zig"><span class="keyword">var</span> <span class="constant variable_builtin type variable">a</span> <span class="operator">=</span> <span class="constant variable_builtin type variable">b</span> <span class="operator">+</span> <span class="constant variable_builtin type variable">c</span><span class="punctuation_delimiter">.</span><span class="constant variable_builtin type variable_member variable">d</span><span class="punctuation_delimiter">;</span>
+    <h1>特性亮点</h1><h2 id="small-simple-language">小巧而简单的语言</h2><p>把精力放在调试应用本身上，而不是调试你对编程语言的理解。</p><p>Zig 的全部语法都定义在一份 <a href="https://ziglang.org/documentation/master/#Grammar">580 行的 PEG 语法文件</a>里。</p><p>Zig <strong>没有隐式控制流</strong>，没有隐式内存分配，没有预处理器，也没有宏。如果一段 Zig 代码看起来不像是跳转去调用某个函数，那它就真的没有调用。这意味着你可以确定，下面的代码只会先调用 <code>foo()</code>，再调用 <code>bar()</code>；就算不知道其中任何变量的类型，这一点也同样有保证：</p><pre><code class="zig"><span class="keyword">var</span> <span class="constant variable_builtin type variable">a</span> <span class="operator">=</span> <span class="constant variable_builtin type variable">b</span> <span class="operator">+</span> <span class="constant variable_builtin type variable">c</span><span class="punctuation_delimiter">.</span><span class="constant variable_builtin type variable_member variable">d</span><span class="punctuation_delimiter">;</span>
 <span class="constant variable_builtin function_call variable type">foo</span><span class="punctuation_bracket">(</span><span class="punctuation_bracket">)</span><span class="punctuation_delimiter">;</span>
 bar<span class="punctuation_bracket">(</span><span class="punctuation_bracket">)</span><span class="punctuation_delimiter">;</span>
 </code></pre>
-<p>隐式控制流的例子：</p><ul><li>D 有 <code>@property</code> 函数。这类方法的调用写法看起来像访问字段，所以在上面的例子中，<code>c.d</code> 可能会调用函数。</li><li>C++、D 和 Rust 支持运算符重载，所以 <code>+</code> 运算符可能会调用函数。</li><li>C++、D 和 Go 有 throw/catch 异常，所以 <code>foo()</code> 可能抛出异常，导致 <code>bar()</code> 不被调用。</li></ul><p>Zig 让所有控制流都只通过语言关键字和函数调用来管理，以此促进代码的可维护性和可读性。</p><h2 id="performance-and-safety-choose-two">性能与安全：两者兼得</h2><p>Zig 有四种<a href="https://ziglang.org/documentation/master/#Build-Mode">构建模式</a>，它们可以任意混合搭配，细化到<a href="https://ziglang.org/documentation/master/#setRuntimeSafety">作用域粒度</a>。</p><table><tbody><tr><th>参数</th><th><a href="https://ziglang.org/documentation/master/#Debug">Debug</a></th><th><a href="https://ziglang.org/documentation/master/#ReleaseSafe">ReleaseSafe</a></th><th><a href="https://ziglang.org/documentation/master/#ReleaseFast">ReleaseFast</a></th><th><a href="https://ziglang.org/documentation/master/#ReleaseSmall">ReleaseSmall</a></th></tr><tr><td>优化：提升速度，妨碍调试，增加编译时间</td><td></td><td>开启</td><td>开启</td><td>开启</td></tr><tr><td>运行时安全检查：降低速度，增大体积，以崩溃代替未定义行为</td><td>开启</td><td>开启</td><td></td><td></td></tr></tbody></table><p>无论使用哪种构建模式，<a href="https://ziglang.org/documentation/master/#Integer-Overflow">整数溢出</a>在编译时的表现如下：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">1-integer-overflow.zig</cite></figcaption><pre><code><span class="tok-kw">test</span> <span class="tok-str">"integer overflow at compile time"</span> {
+<p>隐式控制流的例子：</p><ul><li>D 有 <code>@property</code> 函数。这类方法的调用写法看起来像访问字段，所以在上面的例子里，<code>c.d</code> 背后可能会调用函数。</li><li>C++、D 和 Rust 支持运算符重载，所以 <code>+</code> 运算符可能会调用函数。</li><li>C++、D 和 Go 有 throw/catch 异常，所以 <code>foo()</code> 可能抛出异常，导致 <code>bar()</code> 根本不会被调用。</li></ul><p>Zig 让所有控制流都只靠语言关键字和函数调用来驱动，从而提升代码的可维护性与可读性。</p><h2 id="performance-and-safety-choose-two">性能与安全：两者兼得</h2><p>Zig 提供四种<a href="https://ziglang.org/documentation/master/#Optimization-Mode">构建模式</a>，而且可以自由混搭，甚至精细到<a href="https://ziglang.org/documentation/master/#setRuntimeSafety">作用域粒度</a>。</p><table><tbody><tr><th>参数</th><th><a href="https://ziglang.org/documentation/master/#debug">debug</a></th><th><a href="https://ziglang.org/documentation/master/#safe">safe</a></th><th><a href="https://ziglang.org/documentation/master/#fast">fast</a></th><th><a href="https://ziglang.org/documentation/master/#small">small</a></th></tr><tr><td>优化：提升运行速度，影响调试体验，增加编译耗时</td><td></td><td>开启</td><td>开启</td><td>开启</td></tr><tr><td>运行时安全检查：降低速度，增大体积，出错时直接崩溃而非触发未定义行为</td><td>开启</td><td>开启</td><td></td><td></td></tr></tbody></table><p>无论选择哪种构建模式，<a href="https://ziglang.org/documentation/master/#Integer-Overflow">整数溢出</a>在编译时的表现都如下：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">1-integer-overflow.zig</cite></figcaption><pre><code><span class="tok-kw">test</span> <span class="tok-str">"integer overflow at compile time"</span> {
     <span class="tok-kw">const</span> x: <span class="tok-type">u8</span> = <span class="tok-number">255</span>;
     _ = x + <span class="tok-number">1</span>;
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig test 1-integer-overflow.zig</kbd>
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/1-integer-overflow.zig:3:11: error: overflow of integer type 'u8' with value '256'
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/1-integer-overflow.zig:3:11: error: overflow of integer type 'u8' with value '256'
     _ = x + 1;
         ~~^~~
-</samp></pre></figure><p></p><p>在带安全检查的构建中，它在运行时的表现如下：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">2-integer-overflow-runtime.zig</cite></figcaption><pre><code><span class="tok-kw">test</span> <span class="tok-str">"integer overflow at runtime"</span> {
+</samp></pre></figure><p></p><p>在开启安全检查的构建中，它在运行时的表现如下：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">2-integer-overflow-runtime.zig</cite></figcaption><pre><code><span class="tok-kw">test</span> <span class="tok-str">"integer overflow at runtime"</span> {
     <span class="tok-kw">var</span> x: <span class="tok-type">u8</span> = <span class="tok-number">255</span>;
     x += <span class="tok-number">1</span>;
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig test 2-integer-overflow-runtime.zig</kbd>
-1/1 2-integer-overflow-runtime.test.integer overflow at runtime...thread 2642538 panic: integer overflow
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/2-integer-overflow-runtime.zig:3:7: 0x1254595 in test.integer overflow at runtime (2-integer-overflow-runtime.zig)
+1/1 2-integer-overflow-runtime.test.integer overflow at runtime...thread 1550519 panic: integer overflow
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/2-integer-overflow-runtime.zig:3:7: 0x1254595 in test.integer overflow at runtime (2-integer-overflow-runtime.zig)
     x += 1;
       ^
 /home/ci/deps/zig-x86_64-linux-0.17.0/lib/compiler/test_runner.zig:295:25: 0x1208421 in mainTerminal (test_runner.zig)
@@ -111,29 +111,29 @@ bar<span class="punctuation_bracket">(</span><span class="punctuation_bracket">)
     asm volatile (switch (native_arch) {
     ^
 error: the following test command terminated with signal ABRT:
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/.zig-cache/o/a1306e55ec88396a7c587c71a32128a2/test --seed=0xc225c36d
-</samp></pre></figure><p></p><p>这些<a href="#stack-traces-on-all-targets">栈跟踪在所有目标上都可用</a>，包括<a href="https://andrewkelley.me/post/zig-stack-traces-kernel-panic-bare-bones-os.html">独立环境（freestanding）目标</a>。</p><p>使用 Zig，可以依靠启用安全检查的构建模式，只在性能瓶颈处有选择地关闭安全检查。例如，前面的示例可以这样修改：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">3-undefined-behavior.zig</cite></figcaption><pre><code><span class="tok-kw">test</span> <span class="tok-str">"actually undefined behavior"</span> {
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/.zig-cache/o/159648de2a5f716fc2eda40a66a7bdb6/test --seed=0xd58330
+</samp></pre></figure><p></p><p>这些<a href="#stack-traces-on-all-targets">栈追踪在所有目标上都能用</a>，包括<a href="https://andrewkelley.me/post/zig-stack-traces-kernel-panic-bare-bones-os.html">独立环境（freestanding）目标</a>。</p><p>用 Zig 开发时，你可以平时依赖开启安全检查的构建模式，只在真正的性能瓶颈处按需关闭安全检查。例如，上面的代码可以改成这样：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">3-undefined-behavior.zig</cite></figcaption><pre><code><span class="tok-kw">test</span> <span class="tok-str">"actually undefined behavior"</span> {
     <span class="tok-builtin">@setRuntimeSafety</span>(<span class="tok-null">false</span>);
     <span class="tok-kw">var</span> x: <span class="tok-type">u8</span> = <span class="tok-number">255</span>;
     x += <span class="tok-number">1</span>; <span class="tok-comment">// XXX undefined behavior!</span>
-}</code></pre></figure><p></p><p>Zig 把<a href="https://ziglang.org/documentation/master/#Illegal-Behavior">非法行为</a>当作一把锋利的工具，既用来预防 bug，也用来提升性能。</p><p>说到性能，Zig 比 C 更快。</p><ul><li>所有 Zig 代码都位于同一个编译单元中，一起进行优化。</li><li>精心选择的非法行为。例如，在 Zig 中，有符号整数和无符号整数溢出都属于非法行为，而在 C 中只有有符号整数溢出是这样。这<a href="https://godbolt.org/z/vhjv9oM1W">使 Zig 能进行 C 中无法进行的优化</a>。</li><li>Zig 直接提供了 <a href="https://ziglang.org/documentation/master/#Vectors">SIMD 向量类型</a>，让编写可移植的向量化代码变得容易。</li><li>标准库提供了哈希表和数组列表等基本数据结构；而在 C 中，人们往往为了省事而用链表。</li><li>除非<a href="#cross-compiling-is-a-first-class-use-case">交叉编译</a>，否则默认启用 CPU 的高级特性。</li></ul><h2>Zig 与 C 竞争，而不是依赖 C</h2><p>Zig 标准库可以与 libc 集成，但并不依赖 libc。下面是 Hello World：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">4-hello.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+}</code></pre></figure><p></p><p>Zig 把<a href="https://ziglang.org/documentation/master/#Illegal-Behavior">非法行为</a>当作一把锋利的利器，既用来预防 bug，也用来挖掘性能。</p><p>说到性能，Zig 比 C 更快。</p><ul><li>所有 Zig 代码都在同一个编译单元里统一优化。</li><li>精心设计的非法行为语义。例如，在 Zig 中，有符号和无符号整数溢出都属于非法行为，而在 C 中只有有符号整数溢出才是。这<a href="https://godbolt.org/z/vhjv9oM1W">让 Zig 能做出 C 里做不到的优化</a>。</li><li>Zig 直接提供了 <a href="https://ziglang.org/documentation/master/#Vectors">SIMD 向量类型</a>，让你轻松写出可移植的向量化代码。</li><li>标准模块（standard module，即 std）提供了哈希表、数组列表等常用数据结构；而在 C 里，人们常常为了省事而凑合用链表。</li><li>除非处于<a href="#cross-compiling-is-a-first-class-use-case">交叉编译</a>场景，否则默认启用 CPU 的高级特性。</li></ul><h2>Zig 与 C 竞争，而不是依赖 C</h2><p>Zig 标准模块可以与 libc 集成，但并不依赖 libc。下面是 Hello World 示例：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">4-hello.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>() <span class="tok-type">void</span> {
     std.debug.print(<span class="tok-str">"Hello, world!\n"</span>, .{});
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig build-exe 4-hello.zig</kbd>
 $ <kbd>./4-hello</kbd>
 Hello, world!
-</samp></pre></figure><p></p><p>使用 <code>-O ReleaseSmall</code> 编译，去除调试符号，采用单线程模式，为 x86_64-linux 目标生成的静态可执行文件只有 9.8 KiB：</p><pre><code>$ zig build-exe hello.zig -O ReleaseSmall -fstrip -fsingle-threaded
+</samp></pre></figure><p></p><p>用 <code>-Osmall</code> 编译，去掉调试符号并开启单线程模式，在 x86_64-linux 目标上生成的静态可执行文件只有 9.8 KiB：</p><pre><code>$ zig build-exe hello.zig -Osmall -fstrip -fsingle-threaded
 $ wc -c hello
 9944 hello
 $ ldd hello
   not a dynamic executable
-</code></pre><p>Windows 构建甚至更小，只有 4096 字节：</p><pre><code>$ zig build-exe hello.zig -O ReleaseSmall -fstrip -fsingle-threaded -target x86_64-windows
+</code></pre><p>Windows 构建甚至更小，只有 4096 字节：</p><pre><code>$ zig build-exe hello.zig -Osmall -fstrip -fsingle-threaded -target x86_64-windows
 $ wc -c hello.exe
 4096 hello.exe
 $ file hello.exe
 hello.exe: PE32+ executable (console) x86-64, for MS Windows
-</code></pre><h2>顶层声明与顺序无关</h2><p>全局变量等顶层声明与顺序无关，并且是惰性分析的。全局变量的初始值<a href="#compile-time-reflection-and-compile-time-code-execution">在编译时求值</a>。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">5-global-variables.zig</cite></figcaption><pre><code><span class="tok-kw">var</span> y: <span class="tok-type">i32</span> = add(<span class="tok-number">10</span>, x);
+</code></pre><h2>顶层声明与顺序无关</h2><p>全局变量等顶层声明与书写顺序无关，且采用惰性分析。全局变量的初始值都会<a href="#compile-time-reflection-and-compile-time-code-execution">在编译时求值</a>。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">5-global-variables.zig</cite></figcaption><pre><code><span class="tok-kw">var</span> y: <span class="tok-type">i32</span> = add(<span class="tok-number">10</span>, x);
 <span class="tok-kw">const</span> x: <span class="tok-type">i32</span> = add(<span class="tok-number">12</span>, <span class="tok-number">34</span>);
 
 <span class="tok-kw">test</span> <span class="tok-str">"global variables"</span> {
@@ -149,14 +149,14 @@ hello.exe: PE32+ executable (console) x86-64, for MS Windows
 <span class="tok-kw">const</span> assert = std.debug.assert;</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig test 5-global-variables.zig</kbd>
 1/1 5-global-variables.test.global variables...OK
 All 1 tests passed.
-</samp></pre></figure><p></p><h2>用可选类型代替空指针</h2><p>在其他编程语言中，空引用是许多运行时异常的根源，甚至被指责为<a href="https://www.lucidchart.com/techblog/2015/08/31/the-worst-mistake-of-computer-science/">计算机科学中最严重的错误</a>。</p><p>普通的 Zig 指针不能为 null：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">6-null-to-ptr.zig</cite></figcaption><pre><code><span class="tok-kw">test</span> <span class="tok-str">"null @intToPtr"</span> {
+</samp></pre></figure><p></p><h2>用可选类型代替空指针</h2><p>在其他编程语言里，空引用是大量运行时异常的罪魁祸首，甚至被称为<a href="https://www.lucidchart.com/techblog/2015/08/31/the-worst-mistake-of-computer-science/">计算机科学史上最糟糕的错误</a>。</p><p>普通的 Zig 指针不能为 null：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">6-null-to-ptr.zig</cite></figcaption><pre><code><span class="tok-kw">test</span> <span class="tok-str">"null @intToPtr"</span> {
     <span class="tok-kw">const</span> foo: *<span class="tok-type">i32</span> = <span class="tok-builtin">@ptrFromInt</span>(<span class="tok-number">0x0</span>);
     _ = foo;
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig test 6-null-to-ptr.zig</kbd>
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/6-null-to-ptr.zig:2:35: error: pointer type '*i32' does not allow address zero
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/6-null-to-ptr.zig:2:35: error: pointer type '*i32' does not allow address zero
     const foo: *i32 = @ptrFromInt(0x0);
                                   ^~~
-</samp></pre></figure><p></p><p>不过，任何类型都可以通过加上前缀 <code>?</code> 变成<a href="https://ziglang.org/documentation/master/#Optionals">可选类型</a>：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">7-optional-syntax.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</samp></pre></figure><p></p><p>不过，任何类型只要在前面加上 <code>?</code>，就能变成<a href="https://ziglang.org/documentation/master/#Optionals">可选类型</a>：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">7-optional-syntax.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 <span class="tok-kw">const</span> assert = std.debug.assert;
 
 <span class="tok-kw">test</span> <span class="tok-str">"null @intToPtr"</span> {
@@ -165,7 +165,7 @@ All 1 tests passed.
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig test 7-optional-syntax.zig</kbd>
 1/1 7-optional-syntax.test.null @intToPtr...OK
 All 1 tests passed.
-</samp></pre></figure><p></p><p>要解包可选值，可以用 <code>orelse</code> 提供默认值：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">8-optional-orelse.zig</cite></figcaption><pre><code><span class="tok-comment">// malloc prototype included for reference</span>
+</samp></pre></figure><p></p><p>想解包可选值时，可以用 <code>orelse</code> 提供默认值：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">8-optional-orelse.zig</cite></figcaption><pre><code><span class="tok-comment">// malloc prototype included for reference</span>
 <span class="tok-kw">extern</span> <span class="tok-kw">fn</span> <span class="tok-fn">malloc</span>(size: size_t) ?*<span class="tok-type">u8</span>;
 
 <span class="tok-kw">fn</span> <span class="tok-fn">doAThing</span>() ?*Foo {
@@ -193,7 +193,7 @@ hello
 this
 is
 dog
-</samp></pre></figure><p></p><h2>手动内存管理</h2><p>用 Zig 编写的库可以用在任何地方：</p><ul><li><a href="https://isaacfreund.com/software/river/">桌面应用</a></li><li>低延迟服务器</li><li><a href="https://tigerbeetle.com/">数据库</a></li><li>操作系统内核</li><li><a href="https://microzig.tech/">嵌入式设备</a></li><li>实时软件，例如现场演出、飞机、心脏起搏器</li><li>通过 WebAssembly 在网页浏览器或其他插件中运行</li><li>通过 C ABI 供其他编程语言调用</li></ul><p>为此，Zig 程序员必须自己管理内存，并且必须处理内存分配失败。</p><p>Zig 标准库也是如此。任何需要分配内存的函数都接受一个分配器参数。因此，Zig 标准库甚至可以用于独立环境（freestanding）目标。</p><p>除了<a href="#a-fresh-take-on-error-handling">全新的错误处理方式</a>，Zig 还提供 <a href="https://ziglang.org/documentation/master/#defer">defer</a> 和 <a href="https://ziglang.org/documentation/master/#errdefer">errdefer</a>，让所有资源管理（不只是内存）都简单且易于验证。</p><p><code>defer</code> 的示例参见<a href="#integration-with-c-libraries-without-ffibindings">无需 FFI/绑定即可集成 C 库</a>。下面是使用 <code>errdefer</code> 的示例： </p><figure><figcaption class="zig-cap"><cite class="file">11-errdefer.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> Device = <span class="tok-kw">struct</span> {
+</samp></pre></figure><p></p><h2>手动内存管理</h2><p>用 Zig 写的库可以放到任何地方使用：</p><ul><li><a href="https://isaacfreund.com/software/river/">桌面应用</a></li><li>低延迟服务器</li><li><a href="https://tigerbeetle.com/">数据库</a></li><li>操作系统内核</li><li><a href="https://microzig.tech/">嵌入式设备</a></li><li>实时软件，比如现场演出、航空系统、心脏起搏器</li><li>借助 WebAssembly 在网页浏览器或其他插件中运行</li><li>通过 C ABI 供其他编程语言调用</li></ul><p>为了做到这一点，Zig 程序员需要自己管理内存，并且必须处理内存分配失败的情况。</p><p>Zig 标准模块也同样遵循这条原则：凡是需要分配内存的函数，都会接收一个分配器参数。因此，即使在独立环境（freestanding）目标上，也能放心使用 Zig 标准模块。</p><p>除了<a href="#a-fresh-take-on-error-handling">全新的错误处理方式</a>，Zig 还提供了 <a href="https://ziglang.org/documentation/master/#defer">defer</a> 和 <a href="https://ziglang.org/documentation/master/#errdefer">errdefer</a>，让所有资源管理（不只是内存）都变得简单且易于验证。</p><p>关于 <code>defer</code> 的示例，请参见<a href="#integration-with-c-libraries-without-ffibindings">无需 FFI/绑定即可集成 C 库</a>。下面是使用 <code>errdefer</code> 的示例： </p><figure><figcaption class="zig-cap"><cite class="file">11-errdefer.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> Device = <span class="tok-kw">struct</span> {
     name: []<span class="tok-type">u8</span>,
 
     <span class="tok-kw">fn</span> <span class="tok-fn">create</span>(allocator: *Allocator, id: <span class="tok-type">u32</span>) !Device {
@@ -207,19 +207,20 @@ dog
 
         <span class="tok-kw">return</span> device;
     }
-};</code></pre></figure><p></p><h2 id="a-fresh-take-on-error-handling">全新的错误处理方式</h2><p>错误是值，不能被忽略：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">12-errors-as-values.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+};</code></pre></figure><p></p><h2 id="a-fresh-take-on-error-handling">全新的错误处理方式</h2><p>错误就是普通的值，不能悄悄忽略：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">12-errors-as-values.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+<span class="tok-kw">const</span> Io = std.Io;
 
-<span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>() <span class="tok-type">void</span> {
-    _ = std.fs.cwd().openFile(<span class="tok-str">"does_not_exist/foo.txt"</span>, .{});
+<span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>(init: std.process.Init) <span class="tok-type">void</span> {
+    <span class="tok-kw">const</span> io = init.io;
+
+    _ = Io.Dir.cwd().openFile(io, <span class="tok-str">"does_not_exist/foo.txt"</span>, .{});
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig build-exe 12-errors-as-values.zig</kbd>
-<span class="sgr-1m">/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/12-errors-as-values.zig:4:15: </span><span class="sgr-31m">error: </span><span class="sgr-1m">root source file struct 'fs' has no member named 'cwd'
-</span>    _ = std.fs.cwd().openFile("does_not_exist/foo.txt", .{});
-        <span class="sgr-32m">~~~~~~^~~~
-</span><span class="sgr-1m">/home/ci/deps/zig-x86_64-linux-0.17.0/lib/std/fs.zig:1:1: </span><span class="sgr-36m">note: </span><span class="sgr-1m">struct declared here
-</span>//! File System.
-<span class="sgr-32m">^~~~~~~~~~~~~~~~
+<span class="sgr-1m">/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/12-errors-as-values.zig:7:30: </span><span class="sgr-31m">error: </span><span class="sgr-1m">error union is discarded
+</span>    _ = Io.Dir.cwd().openFile(io, "does_not_exist/foo.txt", .{});
+        <span class="sgr-32m">~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+</span><span class="sgr-1m">/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/12-errors-as-values.zig:7:30: </span><span class="sgr-36m">note: </span><span class="sgr-1m">consider using 'try', 'catch', or 'if'
 </span><span class="sgr-2m">referenced by:
-    callMain [inlined]: /home/ci/deps/zig-x86_64-linux-0.17.0/lib/std/start.zig:788:64
+    callMain [inlined]: /home/ci/deps/zig-x86_64-linux-0.17.0/lib/std/start.zig:827:30
     callMainWithArgs [inlined]: /home/ci/deps/zig-x86_64-linux-0.17.0/lib/std/start.zig:729:20
     posixCallMainAndExit: /home/ci/deps/zig-x86_64-linux-0.17.0/lib/std/start.zig:681:38
     2 reference(s) hidden; use '-freference-trace=5' to see all references
@@ -261,10 +262,10 @@ error: FileNotFound
 /home/ci/deps/zig-x86_64-linux-0.17.0/lib/std/Io/Dir.zig:581:5: 0x10374a0 in openFile (std.zig)
     return io.vtable.dirOpenFile(io.userdata, dir, sub_path, options);
     ^
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/14-errors-try.zig:7:18: 0x11e87f8 in main (14-errors-try.zig)
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/14-errors-try.zig:7:18: 0x11e87f8 in main (14-errors-try.zig)
     const file = try Io.Dir.cwd().openFile(io, "does_not_exist/foo.txt", .{});
                  ^
-</samp></pre></figure><p></p><p>注意，这是<a href="https://ziglang.org/documentation/master/#Error-Return-Traces">错误返回追踪</a>，而不是<a href="#stack-traces-on-all-targets">栈跟踪</a>。代码没有为了得到这条追踪而付出展开栈的代价。</p><p>对错误使用 <a href="https://ziglang.org/documentation/master/#switch">switch</a> 关键字，可以确保处理所有可能的错误：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">15-errors-switch.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</samp></pre></figure><p></p><p>注意，这是<a href="https://ziglang.org/documentation/master/#Error-Return-Traces">错误返回追踪</a>，不是<a href="#stack-traces-on-all-targets">栈追踪</a>。生成这条追踪完全没有付出展开调用栈的开销。</p><p>对错误使用 <a href="https://ziglang.org/documentation/master/#switch">switch</a> 关键字，能确保每一种可能发生的错误都得到处理：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">15-errors-switch.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">test</span> <span class="tok-str">"switch on error"</span> {
     _ = parseInt(<span class="tok-str">"hi"</span>, <span class="tok-number">10</span>) <span class="tok-kw">catch</span> |err| <span class="tok-kw">switch</span> (err) {};
@@ -297,13 +298,13 @@ error: FileNotFound
 
     <span class="tok-kw">return</span> value;
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig test 15-errors-switch.zig</kbd>
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/15-errors-switch.zig:4:40: error: switch must handle all possibilities
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/15-errors-switch.zig:4:40: error: switch must handle all possibilities
     _ = parseInt("hi", 10) catch |err| switch (err) {};
                                        ^~~~~~~~~~~~~~~
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/15-errors-switch.zig:4:40: note: unhandled error value: 'error.Overflow'
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/15-errors-switch.zig:4:40: note: unhandled error value: 'error.InvalidCharacter'
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/15-errors-switch.zig:4:40: note: unhandled error value: 'error.DigitExceedsRadix'
-</samp></pre></figure><p></p><p>关键字 <a href="https://ziglang.org/documentation/master/#unreachable">unreachable</a> 用于断言不会发生错误：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">16-unreachable.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/15-errors-switch.zig:4:40: note: unhandled error value: 'error.Overflow'
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/15-errors-switch.zig:4:40: note: unhandled error value: 'error.InvalidCharacter'
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/15-errors-switch.zig:4:40: note: unhandled error value: 'error.DigitExceedsRadix'
+</samp></pre></figure><p></p><p>关键字 <a href="https://ziglang.org/documentation/master/#unreachable">unreachable</a> 用来断言这里绝不会出错：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">16-unreachable.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 <span class="tok-kw">const</span> Io = std.Io;
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>(init: std.process.Init) <span class="tok-type">void</span> {
@@ -316,7 +317,7 @@ error: FileNotFound
     file_writer.interface.writeAll(<span class="tok-str">"all your codebase are belong to us\n"</span>) <span class="tok-kw">catch</span> <span class="tok-kw">unreachable</span>;
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig build-exe 16-unreachable.zig</kbd>
 $ <kbd>./16-unreachable</kbd>
-thread 2641205 panic: attempt to unwrap error: FileNotFound
+thread 1550669 panic: attempt to unwrap error: FileNotFound
 error return context:
 /home/ci/deps/zig-x86_64-linux-0.17.0/lib/std/Io/Threaded.zig:4993:35: 0x11a0fa4 in dirOpenFilePosix (std.zig)
                         .NOENT =&gt; return error.FileNotFound,
@@ -326,7 +327,7 @@ error return context:
     ^
 
 stack trace:
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/16-unreachable.zig:7:81: 0x11f2e21 in main (16-unreachable.zig)
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/16-unreachable.zig:7:81: 0x11f2e21 in main (16-unreachable.zig)
     const file = Io.Dir.cwd().openFile(io, "does_not_exist/foo.txt", .{}) catch unreachable;
                                                                                 ^
 /home/ci/deps/zig-x86_64-linux-0.17.0/lib/std/start.zig:827:30: 0x11e904d in callMain (std.zig)
@@ -336,7 +337,7 @@ stack trace:
     asm volatile (switch (native_arch) {
     ^
 (process terminated by signal)
-</samp></pre></figure><p></p><p>在不安全的构建模式下，这会引发<a href="#performance-and-safety-choose-two">未定义行为</a>，所以只应在确定一定成功时使用。</p><h3 id="stack-traces-on-all-targets">所有目标上都有栈跟踪</h3><p>本页展示的栈跟踪和<a href="https://ziglang.org/documentation/master/#Error-Return-Traces">错误返回追踪</a>适用于所有 Tier 1 支持的目标和部分 Tier 2 支持的目标。<a href="https://andrewkelley.me/post/zig-stack-traces-kernel-panic-bare-bones-os.html">甚至包括独立环境目标</a>！</p><p>此外，标准库可以在任意位置捕获栈跟踪，之后再将其输出到标准错误：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">17-stack-traces.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</samp></pre></figure><p></p><p>在不安全的构建模式下，这会触发<a href="#performance-and-safety-choose-two">未定义行为</a>，所以一定要在确保必然成功的前提下再用。</p><h3 id="stack-traces-on-all-targets">所有目标上都支持栈追踪</h3><p>本页展示的栈追踪和<a href="https://ziglang.org/documentation/master/#Error-Return-Traces">错误返回追踪</a>在所有 Tier 1 支持目标以及部分 Tier 2 支持目标上都能用。<a href="https://andrewkelley.me/post/zig-stack-traces-kernel-panic-bare-bones-os.html">连独立环境目标也不例外</a>！</p><p>此外，标准模块支持在任意位置捕获栈追踪，之后再输出到标准错误：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">17-stack-traces.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">var</span> address_buffer: [<span class="tok-number">8</span>]<span class="tok-type">usize</span> = <span class="tok-null">undefined</span>;
 
@@ -369,10 +370,10 @@ stack trace:
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig build-exe 17-stack-traces.zig</kbd>
 $ <kbd>./17-stack-traces</kbd>
 first one:
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/17-stack-traces.zig:26:48: 0x11ea96f in foo (17-stack-traces.zig)
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/17-stack-traces.zig:26:48: 0x11ea96f in foo (17-stack-traces.zig)
     trace1 = std.debug.captureCurrentStackTrace(.{}, address_buffer[0..4]);
                                                ^
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/17-stack-traces.zig:16:8: 0x11e937c in main (17-stack-traces.zig)
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/17-stack-traces.zig:16:8: 0x11e937c in main (17-stack-traces.zig)
     foo();
        ^
 /home/ci/deps/zig-x86_64-linux-0.17.0/lib/std/start.zig:788:64: 0x11e8cab in callMain (std.zig)
@@ -385,10 +386,10 @@ first one:
 
 
 second one:
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/17-stack-traces.zig:30:48: 0x11e9b4f in bar (17-stack-traces.zig)
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/17-stack-traces.zig:30:48: 0x11e9b4f in bar (17-stack-traces.zig)
     trace2 = std.debug.captureCurrentStackTrace(.{}, address_buffer[4..]);
                                                ^
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/17-stack-traces.zig:17:8: 0x11e9381 in main (17-stack-traces.zig)
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/17-stack-traces.zig:17:8: 0x11e9381 in main (17-stack-traces.zig)
     bar();
        ^
 /home/ci/deps/zig-x86_64-linux-0.17.0/lib/std/start.zig:788:64: 0x11e8cab in callMain (std.zig)
@@ -398,7 +399,7 @@ second one:
     asm volatile (switch (native_arch) {
     ^
 (additional stack frames may have been skipped...)
-</samp></pre></figure><p></p><p>标准库的 DebugAllocator 就使用这种技术报告内存泄漏和重复释放。</p><h2>泛型数据结构与函数</h2><p>类型是值，且必须在编译时已知：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">18-types.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</samp></pre></figure><p></p><p>标准模块的 DebugAllocator 正是用这种技术来报告内存泄漏和重复释放的。</p><h2>泛型数据结构与函数</h2><p>类型也是值，且必须在编译时已知：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">18-types.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 <span class="tok-kw">const</span> assert = std.debug.assert;
 
 <span class="tok-kw">test</span> <span class="tok-str">"types are values"</span> {
@@ -411,7 +412,7 @@ second one:
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig test 18-types.zig</kbd>
 1/1 18-types.test.types are values...OK
 All 1 tests passed.
-</samp></pre></figure><p></p><p>泛型数据结构就是一个返回 <code>type</code> 的函数：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">19-generics.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</samp></pre></figure><p></p><p>泛型数据结构本质上就是一个返回 <code>type</code> 的函数：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">19-generics.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">fn</span> <span class="tok-fn">List</span>(<span class="tok-kw">comptime</span> T: <span class="tok-type">type</span>) <span class="tok-type">type</span> {
     <span class="tok-kw">return</span> <span class="tok-kw">struct</span> {
@@ -433,7 +434,7 @@ All 1 tests passed.
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig build-exe 19-generics.zig</kbd>
 $ <kbd>./19-generics</kbd>
 10
-</samp></pre></figure><p></p><h2 id="compile-time-reflection-and-compile-time-code-execution">编译时反射与编译时代码执行</h2><p>内置函数 <a href="https://ziglang.org/documentation/master/#typeInfo">@typeInfo</a> 提供反射功能：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">20-reflection.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</samp></pre></figure><p></p><h2 id="compile-time-reflection-and-compile-time-code-execution">编译时反射与编译时代码执行</h2><p>内置函数 <a href="https://ziglang.org/documentation/master/#typeInfo">@typeInfo</a> 提供了反射能力：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">20-reflection.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">const</span> Header = <span class="tok-kw">struct</span> {
     magic: <span class="tok-type">u32</span>,
@@ -460,7 +461,7 @@ $ <kbd>./19-generics</kbd>
 $ <kbd>./20-reflection</kbd>
 20-reflection.Header has a field called magic with type u32
 20-reflection.Header has a field called name with type []const u8
-</samp></pre></figure><p></p><p>Zig 标准库用这种技术实现格式化输出。尽管 Zig 是一门<a href="#small-simple-language">小巧而简单的语言</a>，它的格式化输出却完全用 Zig 实现。相比之下，C 中 printf 的编译错误是硬编码在编译器里的。同样，Rust 的格式化输出宏也是硬编码在编译器里的。</p><p>Zig 还可以在编译时对函数和代码块求值。在某些上下文中（例如全局变量的初始化），表达式会隐式地在编译时求值。在其他情况下，可以用 <a href="https://ziglang.org/documentation/master/#comptime">comptime</a> 关键字显式地在编译时对代码求值。与断言结合使用时，这一点尤其强大：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">21-comptime.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</samp></pre></figure><p></p><p>Zig 标准模块正是利用这项技术实现了格式化输出。尽管 Zig 是一门<a href="#small-simple-language">小巧而简单的语言</a>，它的格式化输出完全是用 Zig 自身写成的。相比之下，C 里 printf 的编译错误是硬编码在编译器里的，Rust 的格式化输出宏同样也是硬编码在编译器里的。</p><p>Zig 还可以在编译时对函数和代码块求值。在某些上下文里（比如全局变量的初始化），表达式会隐式在编译时求值；其他情况下，你可以用 <a href="https://ziglang.org/documentation/master/#comptime">comptime</a> 关键字显式要求代码在编译时求值。把这招和断言结合起来用，威力会特别大：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">21-comptime.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 <span class="tok-kw">const</span> assert = std.debug.assert;
 
 <span class="tok-kw">fn</span> <span class="tok-fn">fibonacci</span>(x: <span class="tok-type">u32</span>) <span class="tok-type">u32</span> {
@@ -480,10 +481,10 @@ $ <kbd>./20-reflection</kbd>
 /home/ci/deps/zig-x86_64-linux-0.17.0/lib/std/debug.zig:442:14: error: reached unreachable code
     if (!ok) unreachable; // assertion failure
              ^~~~~~~~~~~
-/home/ci/.cache/act/801ef91cb8f01710/hostexecutor/zig-code/features/21-comptime.zig:15:15: note: called at comptime here
+/home/ci/.cache/act/8e81340a9df87f8c/hostexecutor/zig-code/features/21-comptime.zig:15:15: note: called at comptime here
         assert(array.len == 12345);
         ~~~~~~^~~~~~~~~~~~~~~~~~~~
-</samp></pre></figure><p></p><h2 id="integration-with-c-libraries-without-ffibindings">无需 FFI/绑定即可集成 C 库</h2><p><a href="https://ziglang.org/documentation/master/#cImport">@cImport</a> 可以直接导入类型、变量、函数和简单的宏，供 Zig 使用。它甚至能把 C 的内联函数翻译成 Zig。</p><p>下面是使用 <a href="http://libsound.io/">libsoundio</a> 输出正弦波的示例：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">22-sine-wave.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> c = <span class="tok-builtin">@cImport</span>(<span class="tok-builtin">@cInclude</span>(<span class="tok-str">"soundio/soundio.h"</span>));
+</samp></pre></figure><p></p><h2 id="integration-with-c-libraries-without-ffibindings">无需 FFI/绑定即可集成 C 库</h2><p><a href="https://ziglang.org/documentation/master/#cImport">@cImport</a> 可以直接把 C 的类型、变量、函数和简单宏导入 Zig 中使用，甚至还能把 C 的内联函数翻译成 Zig 代码。</p><p>下面是用 <a href="http://libsound.io/">libsoundio</a> 输出正弦波的示例：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">22-sine-wave.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> c = <span class="tok-builtin">@cImport</span>(<span class="tok-builtin">@cInclude</span>(<span class="tok-str">"soundio/soundio.h"</span>));
 <span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">fn</span> <span class="tok-fn">sio_err</span>(err: <span class="tok-type">c_int</span>) !<span class="tok-type">void</span> {
@@ -590,7 +591,7 @@ $ <kbd>./20-reflection</kbd>
 $ ./sine
 Output device: Built-in Audio Analog Stereo
 ^C
-</code></pre><p><a href="https://gist.github.com/andrewrk/d285c8f912169329e5e28c3d0a63c1d8">这段 Zig 代码比等效的 C 代码简单得多</a>，还具备更多的安全保护。这一切都是通过直接导入 C 头文件实现的，无需任何 API 绑定。</p><p><em>在使用 C 库这件事上，Zig 比 C 自己做得更好。</em></p><h3 id="zig-is-also-a-c-compiler">Zig 也是 C 编译器</h3><p>下面是用 Zig 构建 C 代码的示例：</p><u>hello.c</u>
+</code></pre><p><a href="https://gist.github.com/andrewrk/d285c8f912169329e5e28c3d0a63c1d8">这段 Zig 代码比等效的 C 代码简洁得多</a>，同时安全保护也更全面。而且这一切只靠直接导入 C 头文件就能办到，不需要写任何 API 绑定。</p><p><em>在调用 C 库这件事上，Zig 比 C 自己做得更好。</em></p><h3 id="zig-is-also-a-c-compiler">Zig 也是 C 编译器</h3><p>下面是用 Zig 编译 C 代码的示例：</p><u>hello.c</u>
 <pre><code class="c"><span class="keyword">#include</span> <span class="string">&lt;stdio.h&gt;</span>
 
 <span class="type">int</span> <span class="constant variable function">main</span>(<span class="type">int</span> <span class="constant variable">argc</span>, <span class="type">char</span> <span class="operator">*</span><span class="operator">*</span><span class="constant variable">argv</span>) {
@@ -601,18 +602,18 @@ Output device: Built-in Audio Analog Stereo
 <pre><code>$ zig build-exe hello.c -lc
 $ ./hello
 Hello world
-</code></pre><p>可以用 <code>--verbose-cc</code> 查看这次执行了哪条 C 编译器命令：</p><pre><code>$ zig build-exe hello.c -lc --verbose-cc
+</code></pre><p>你可以加上 <code>--verbose-cc</code>，看看它实际执行了哪条 C 编译器命令：</p><pre><code>$ zig build-exe hello.c -lc --verbose-cc
 zig cc -MD -MV -MF .zig-cache/tmp/42zL6fBH8fSo-hello.o.d -nostdinc -fno-spell-checking -isystem /home/andy/dev/zig/build/lib/zig/include -isystem /home/andy/dev/zig/build/lib/zig/libc/include/x86_64-linux-gnu -isystem /home/andy/dev/zig/build/lib/zig/libc/include/generic-glibc -isystem /home/andy/dev/zig/build/lib/zig/libc/include/x86_64-linux-any -isystem /home/andy/dev/zig/build/lib/zig/libc/include/any-linux-any -march=native -g -fstack-protector-strong --param ssp-buffer-size=4 -fno-omit-frame-pointer -o .zig-cache/tmp/42zL6fBH8fSo-hello.o -c hello.c -fPIC
-</code></pre><p>注意，如果再运行一次这条命令，不会有任何输出，而且会立即完成：</p><pre><code>$ time zig build-exe hello.c -lc --verbose-cc
+</code></pre><p>注意，如果你把这条命令再跑一遍，不会有任何输出，而且瞬间就能完成：</p><pre><code>$ time zig build-exe hello.c -lc --verbose-cc
 
 real	0m0.027s
 user	0m0.018s
 sys	0m0.009s
-</code></pre><p>这要归功于<a href="https://ziglang.org/download/0.4.0/release-notes.html#Build-Artifact-Caching">构建产物缓存</a>。Zig 会自动解析 .d 文件，借助可靠的缓存系统避免重复工作。</p><p>Zig 不仅能编译 C 代码，而且有一个非常好的理由让人把 Zig 当作 C 编译器使用：<a href="#zig-ships-with-libc">Zig 自带 libc</a>。</p><h3>导出函数、变量和类型，供 C 代码依赖</h3><p>Zig 的主要用途之一，是导出符合 C ABI 的库，供其他编程语言调用。在函数、变量和类型前加上 <code>export</code> 关键字，它们就会成为库 API 的一部分：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">23-math-test.zig</cite></figcaption><pre><code><span class="tok-kw">export</span> <span class="tok-kw">fn</span> <span class="tok-fn">add</span>(a: <span class="tok-type">i32</span>, b: <span class="tok-type">i32</span>) <span class="tok-type">i32</span> {
+</code></pre><p>这要归功于<a href="https://ziglang.org/download/0.4.0/release-notes.html#Build-Artifact-Caching">构建产物缓存</a>。Zig 会自动解析 .d 文件，通过可靠的缓存系统避免做无用功。</p><p>Zig 不仅能编译 C 代码，还有个很硬核的理由让你把它当作 C 编译器来用：<a href="#zig-ships-with-libc">Zig 自带 libc</a>。</p><h3>导出函数、变量和类型，供 C 代码依赖</h3><p>Zig 的核心用途之一，就是导出符合 C ABI 的库供其他编程语言调用。在函数、变量或类型前面加上 <code>export</code> 关键字，它们就会成为库 API 的一部分：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">23-math-test.zig</cite></figcaption><pre><code><span class="tok-kw">export</span> <span class="tok-kw">fn</span> <span class="tok-fn">add</span>(a: <span class="tok-type">i32</span>, b: <span class="tok-type">i32</span>) <span class="tok-type">i32</span> {
     <span class="tok-kw">return</span> a + b;
 }</code></pre></figure><p></p><p>生成静态库：</p><pre><code>$ zig build-lib mathtest.zig
 </code></pre><p>生成动态库：</p><pre><code>$ zig build-lib mathtest.zig -dynamic
-</code></pre><p>下面是使用 <a href="#zig-build-system">Zig 构建系统</a>的示例：</p><u>test.c</u>
+</code></pre><p>下面是配合 <a href="#zig-build-system">Zig 构建系统</a>使用的示例：</p><u>test.c</u>
 <pre><code class="c"><span class="keyword">#include</span> <span class="string">"mathtest.h"</span>
 <span class="keyword">#include</span> <span class="string">&lt;stdio.h&gt;</span>
 
@@ -640,14 +641,14 @@ sys	0m0.009s
     test_step.dependOn(&amp;run_cmd.step);
 }</code></pre></figure><p></p><pre><code>$ zig build test
 1379
-</code></pre><h2 id="cross-compiling-is-a-first-class-use-case">交叉编译是一等用例</h2><p>Zig 为所有受支持的目标构建，都与宿主机无关。不需要单独的“交叉工具链”之类的东西。下面是一个本机的 Hello World：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">4-hello.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</code></pre><h2 id="cross-compiling-is-a-first-class-use-case">交叉编译是一等用例</h2><p>Zig 为所有受支持目标编译时都不依赖宿主机环境，不需要额外折腾什么“交叉工具链”。先看一个本机编译的 Hello World：</p><p></p><figure><figcaption class="zig-cap"><cite class="file">4-hello.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>() <span class="tok-type">void</span> {
     std.debug.print(<span class="tok-str">"Hello, world!\n"</span>, .{});
 }</code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig build-exe 4-hello.zig</kbd>
 $ <kbd>./4-hello</kbd>
 Hello, world!
-</samp></pre></figure><p></p><p>现在为 x86_64-windows、x86_64-macos 和 aarch64-linux 构建它：</p><pre><code>$ zig build-exe hello.zig -target x86_64-windows
+</samp></pre></figure><p></p><p>现在把它分别编译到 x86_64-windows、x86_64-macos 和 aarch64-linux：</p><pre><code>$ zig build-exe hello.zig -target x86_64-windows
 $ file hello.exe
 hello.exe: PE32+ executable (console) x86-64, for MS Windows
 $ zig build-exe hello.zig -target x86_64-macos
@@ -656,7 +657,7 @@ hello: Mach-O 64-bit x86_64 executable, flags:&lt;NOUNDEFS|DYLDLINK|TWOLEVEL|PIE
 $ zig build-exe hello.zig -target aarch64-linux
 $ file hello
 hello: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, with debug_info, not stripped
-</code></pre><p>这在任何 Tier 3 及以上的目标上都可行，并且可以面向任何 Tier 3 及以上的目标。</p><h3 id="zig-ships-with-libc">Zig 自带 libc</h3><p>可以用 <code>zig targets</code> 查看可用的 libc 目标：</p><pre><code>...
+</code></pre><p>这套流程在任意 Tier 3 及以上目标上都能跑，也能面向任意 Tier 3 及以上目标构建。</p><h3 id="zig-ships-with-libc">Zig 自带 libc</h3><p>你可以运行 <code>zig targets</code> 查看支持哪些 libc 目标：</p><pre><code>...
 .libc = .{
   "arc-linux-gnu",
   "arm-freebsd-eabihf",
@@ -757,7 +758,7 @@ hello: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically link
   "x86_64-windows-gnu",
 },
 ...
-</code></pre><p>这意味着，针对这些目标的 <code>-lc</code> <em>不依赖任何系统文件</em>！</p><p>再来看一下那个 <a href="#zig-is-also-a-c-compiler">C 语言 hello world 示例</a>：</p><pre><code>$ zig build-exe hello.c -lc
+</code></pre><p>这意味着，针对这些目标使用 <code>-lc</code> 时<em>完全不依赖任何系统文件</em>！</p><p>我们再回头看看那个 <a href="#zig-is-also-a-c-compiler">C 语言 Hello World 示例</a>：</p><pre><code>$ zig build-exe hello.c -lc
 $ ./hello
 Hello world
 $ ldd ./hello
@@ -768,15 +769,15 @@ $ ldd ./hello
 	libdl.so.2 =&gt; /lib/libdl.so.2 (0x00007fc4b5b06000)
 	librt.so.1 =&gt; /lib/librt.so.1 (0x00007fc4b58fe000)
 	/lib/ld-linux-x86-64.so.2 =&gt; /lib64/ld-linux-x86-64.so.2 (0x00007fc4b6672000)
-</code></pre><p><a href="https://www.gnu.org/software/libc/">glibc</a> 不支持静态构建，但 <a href="https://www.musl-libc.org/">musl</a> 支持：</p><pre><code>$ zig build-exe hello.c -lc -target x86_64-linux-musl
+</code></pre><p><a href="https://www.gnu.org/software/libc/">glibc</a> 不支持静态链接构建，但 <a href="https://www.musl-libc.org/">musl</a> 支持：</p><pre><code>$ zig build-exe hello.c -lc -target x86_64-linux-musl
 $ ./hello
 Hello world
 $ ldd hello
   not a dynamic executable
-</code></pre><p>在这个示例中，Zig 从源码构建了 musl libc，然后与之链接。得益于<a href="https://ziglang.org/download/0.4.0/release-notes.html#Build-Artifact-Caching">缓存系统</a>，为 x86_64-linux 构建的 musl libc 会一直保留，之后再需要这个 libc 时可以立即使用。</p><p>这意味着这项功能在任何平台上都可用。Windows 和 macOS 用户可以为上面列出的任意目标构建 Zig 和 C 代码，并链接 libc。同样，代码也可以交叉编译到其他架构：</p><pre><code>$ zig build-exe hello.c -lc -target aarch64-linux-gnu
+</code></pre><p>在这个例子里，Zig 从源码编译了 musl libc 再与之链接。得益于<a href="https://ziglang.org/download/0.4.0/release-notes.html#Build-Artifact-Caching">缓存系统</a>，为 x86_64-linux 编译好的 musl libc 会保留下来，下次再用到时可以瞬间复用。</p><p>也就是说，这项能力在任何平台上都能用。Windows 和 macOS 用户可以为上面列出的任意目标编译 Zig 和 C 代码并链接 libc，也能轻松交叉编译到其他架构：</p><pre><code>$ zig build-exe hello.c -lc -target aarch64-linux-gnu
 $ file hello
 hello: ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 2.0.0, with debug_info, not stripped
-</code></pre><p>Zig 是比 C 编译器更好的 C 编译器！</p><p>这项功能不只是把一套交叉编译工具链和 Zig 打包在一起。例如，Zig 附带的 libc 头文件未压缩时总共 130 MiB。而仅 x86_64 上的 musl libc 加 linux 头文件就有 8 MiB，glibc 的头文件有 3.1 MiB（glibc 不含 linux 头文件），而 Zig 目前附带了 97 个 libc。如果简单地打包在一起，总大小会达到 776 MiB。不过，借助这个 <a href="https://codeberg.org/ziglang/zig/src/commit/0.15.2/tools/process_headers.zig">process_headers 工具</a>和一些<a href="https://codeberg.org/ziglang/infra/src/branch/master/libc-update">老派的手工劳动</a>，Zig 的二进制压缩包总共仍然只有大约 50 MiB；而它支持所有这些目标的 libc，还包含 compiler-rt、libunwind、libcxx 和 libtsan，同时还是一个与 clang 兼容的 C 编译器。作为对比，llvm.org 提供的 clang 8.0.0 本身的 Windows 二进制构建就有 132 MiB。</p><h2 id="zig-build-system">Zig 构建系统与包管理器</h2><p>Zig 自带构建系统，所以不需要再用单独的工具来编排构建过程。</p><pre><code>$ zig init
+</code></pre><p>Zig 是比 C 编译器还好用的 C 编译器！</p><p>这可不只是把交叉编译工具链简单塞进 Zig 里打包而已。举个例子，Zig 自带的 libc 头文件解压后总计 130 MiB。单看 x86_64 平台，musl libc 加 Linux 头文件就有 8 MiB，glibc 头文件有 3.1 MiB（还不算 Linux 头文件），而 Zig 目前自带了足足 97 套 libc——要是粗暴打包，体积得飙到 776 MiB。不过多亏了 <a href="https://codeberg.org/ziglang/zig/src/commit/0.15.2/tools/process_headers.zig">process_headers 工具</a>外加一番<a href="https://codeberg.org/ziglang/infra/src/branch/master/libc-update">扎实的手工整理</a>，Zig 的二进制压缩包总大小依然控制在大约 50 MiB；而且里面不仅自带所有这些目标的 libc，还包含了 compiler-rt、libunwind、libcxx、libtsan，同时本身还是一个兼容 Clang 的 C 编译器。做个对比：llvm.org 上单一个 clang 8.0.0 的 Windows 二进制包就有 132 MiB。</p><h2 id="zig-build-system">Zig 构建系统与包管理器</h2><p>Zig 自带构建系统，你不需要再单独引入其他工具来编排构建流程。</p><pre><code>$ zig init
 info: created build.zig
 info: created build.zig.zon
 info: created src/main.zig
@@ -800,8 +801,7 @@ info: see `zig build --help` for a menu of options
 
     b.default_step.dependOn(&amp;exe.step);
     b.installArtifact(exe);
-}</code></pre></figure><p></p><p>来看看那个 <code>--help</code> 菜单。</p><pre><code>$ zig build --help
-Usage: zig build [steps] [options]
+}</code></pre></figure><p></p><p>我们来看看那个 <code>--help</code> 帮助菜单。</p><pre><code>Usage: zig build [steps] [options]
 
 Steps:
   install (default)            Copy build artifacts to prefix path
@@ -816,10 +816,10 @@ Project-Specific Options:
   -Ddynamic-linker=[string]    Path to interpreter on the target system
   -Doptimize=[enum]            Prioritize performance, safety, or binary size
                                  Supported Values:
-                                   Debug
-                                   ReleaseSafe
-                                   ReleaseFast
-                                   ReleaseSmall
+                                   debug
+                                   safe
+                                   fast
+                                   small
 
 System Integration Options:
   --search-prefix [path]       Add a path to look for binaries, libraries, headers
@@ -829,18 +829,6 @@ System Integration Options:
   --system [pkgdir]            Disable package fetching; enable all integrations
   -fsys=[name]                 Enable a system integration
   -fno-sys=[name]              Disable a system integration
-
-  Available System Integrations:                Enabled:
-  (none)                                        -
-
-General Options:
-  -p, --prefix [path]          Where to install files (default: zig-out)
-  --prefix-lib-dir [path]      Where to install libraries
-  --prefix-exe-dir [path]      Where to install executables
-  --prefix-include-dir [path]  Where to install C header files
-
-  --release[=mode]             Request release mode, optionally specifying a
-                               preferred optimization mode: fast, safe, small
 
   -fdarling,  -fno-darling     Integration with system-installed Darling to
                                execute macOS programs on Linux hosts
@@ -859,8 +847,20 @@ General Options:
   -fwine,     -fno-wine        Integration with system-installed Wine to execute
                                Windows programs on Linux hosts. (default: no)
 
-  -h, --help                   Print this help and exit
-  -l, --list-steps             Print available steps
+  Available System Integrations:                Enabled:
+  (none)                                        -
+
+General Options:
+  -h, --help                   Print this help to stdout and exit
+  -l, --list-steps             Print available steps to stdout and exit
+
+  -p, --prefix [path]          Where to install files (default: zig-out)
+  --prefix-lib-dir [path]      Where to install libraries
+  --prefix-exe-dir [path]      Where to install executables
+  --prefix-include-dir [path]  Where to install C header files
+  --release[=mode]             Request release mode, optionally specifying a
+                               preferred optimization mode: fast, safe, small
+
   --verbose                    Print commands before executing them
   --color [auto|off|on]        Enable or disable colored error messages
   --error-style [style]        Control how build errors are printed
@@ -883,9 +883,6 @@ General Options:
   --skip-oom-steps             Instead of failing, skip steps that would exceed --maxrss
   --test-timeout &lt;timeout&gt;     Limit execution time of unit tests, terminating if exceeded.
                                The timeout must include a unit: ns, us, ms, s, m, h
-  --fetch[=mode]               Fetch dependency tree (optionally choose laziness) and exit
-    needed                     (Default) Lazy dependencies are fetched as needed
-    all                        Lazy dependencies are always fetched
   --watch                      Continuously rebuild when source files are modified
   --debounce &lt;ms&gt;              Delay before rebuilding after changed file detected
   --webui[=ip]                 Enable the web interface on the given IP address
@@ -893,22 +890,35 @@ General Options:
                                limit to the max number of iterations. The argument supports
                                an optional 'K', 'M', or 'G' suffix (e.g. '10K'). Implies
                                '--webui' when no limit is specified.
+  --listen=-                   Enable the build server protocol on stdio
   --time-report                Force full rebuild and provide detailed information on
                                compilation time of Zig source code (implies '--webui')
-     -fincremental             Enable incremental compilation
+  -fincremental                Enable incremental compilation
   -fno-incremental             Disable incremental compilation
+
+Package Management Options:
+  --fetch[=mode]               Fetch dependency tree (optionally choose laziness) and exit
+    needed                     (Default) Lazy dependencies are fetched as needed
+    all                        Lazy dependencies are always fetched
+  --fork=[path], --fork [path] Override one or more projects from dependency tree
 
 Advanced Options:
   -freference-trace[=num]      How many lines of reference trace should be shown per compile error
   -fno-reference-trace         Disable reference trace
   -fallow-so-scripts           Allows .so files to be GNU ld scripts
   -fno-allow-so-scripts        (default) .so files must be ELF files
+  --error-limit [num]          Set the maximum amount of distinct error values
   --build-file [file]          Override path to build.zig
   --cache-dir [path]           Override path to local Zig cache directory
-  --global-cache-dir [path]    Override path to global Zig cache directory
-  --zig-lib-dir [arg]          Override path to Zig lib directory
-  --build-runner [file]        Override path to build runner
+  --zig-lib=[arg]              Override path to Zig lib directory
   --seed [integer]             For shuffling dependency traversal order (default: random)
+  --cache-poison[=mode]        Override configuration caching behavior
+      pure                     (default) Avoid false positive cache hits
+      poisoned                 Don't cache the configuration
+      disallowed               Panics when cache would be poisoned
+      ignored                  A little poison never hurt anybody
+  --print-configuration        Render configuration as .zon to stdout
+  --print-configuration-path   Print the path to the binary configuration file to stdout
   --build-id[=style]           At a minor link-time expense, embeds a build ID in binaries
       fast                     8-byte non-cryptographic hash (COFF, ELF, WASM)
       sha1, tree               20-byte cryptographic hash (ELF, WASM)
@@ -918,18 +928,16 @@ Advanced Options:
       none                     (default) No build ID
   --debug-log [scope]          Enable debugging the compiler
   --debug-pkg-config           Fail if unknown pkg-config flags encountered
-  --debug-rt                   Debug compiler runtime libraries
   --verbose-link               Enable compiler debug output for linking
   --verbose-air                Enable compiler debug output for Zig AIR
-  --verbose-llvm-ir[=file]     Enable compiler debug output for LLVM IR
-  --verbose-llvm-bc=[file]     Enable compiler debug output for LLVM BC
+  --verbose-llvm-ir            Enable compiler debug output for LLVM IR
   --verbose-cimport            Enable compiler debug output for C imports
   --verbose-cc                 Enable compiler debug output for C compilation
   --verbose-llvm-cpu-features  Enable compiler debug output for LLVM CPU features
-</code></pre><p>可以看到，可用的步骤之一是 run。</p><pre><code>$ zig build run
+</code></pre><p>可以看到，可用步骤里就包含 run。</p><pre><code>$ zig build run
 All your codebase are belong to us.
 Run `zig build test` to run the tests.
-</code></pre><p>下面是一些构建脚本示例：</p><ul><li><a href="https://github.com/andrewrk/tetris/blob/master/build.zig">OpenGL 俄罗斯方块游戏的构建脚本</a></li><li><a href="https://github.com/andrewrk/clashos/blob/master/build.zig">树莓派 3 裸机街机游戏的构建脚本</a></li><li><a href="https://codeberg.org/ziglang/zig/src/branch/master/build.zig">Zig 编译器的构建脚本</a></li></ul><h2>支持多种多样的目标</h2><p>Zig 用“支持等级”体系来说明对不同目标的支持程度。</p><p><a href="https://ziglang.org/download/0.17.0/release-notes.html#Target-Support">Zig 0.17 的支持表</a></p><p><a href="/intro/platform-support/">Zig master 分支的支持表</a></p><h2>对软件包维护者友好</h2><p>虽然 Zig 是自托管的，但得益于<a href="/news/goodbye-cpp/">基于 WebAssembly 的自举过程</a>，从源码构建只依赖系统的 C/C++ 工具链和 LLVM，使用标准的 CMake 构建步骤即可。</p><p>对于希望避免二进制文件的发行版，有一套文档完备的步骤，可以<a href="https://jakstys.lt/2024/zig-reproduced-without-binaries/">在不使用任何二进制文件的情况下重现 Zig</a>。</p><p>我们希望将来能激励第三方用 C 实现一个 Zig 解释器，把这一过程缩减为 O(1) 步。</p><p>构建系统明确把系统集成当作一种意图。例如，<code>--system &lt;path&gt;</code> 标志会禁用包获取，并启用所有 <code>-fsys=[name]</code> 选项。这些“系统集成选项”可以在构建脚本中使用，让软件包维护者和上游开发者能够相互配合：软件包维护者需要的补丁更少，上游作者也可以针对系统集成的构建配置作出有意识的选择。</p><p>非 Debug 的<a href="https://ziglang.org/documentation/master/#Build-Mode">构建模式</a>是可重现的（确定性的）。</p><p>有一个 <a href="https://ziglang.org/download/index.json">JSON 版本的下载页面</a>。</p>
+</code></pre><p>下面有几个实际项目的构建脚本示例：</p><ul><li><a href="https://github.com/andrewrk/tetris/blob/master/build.zig">OpenGL 俄罗斯方块游戏的构建脚本</a></li><li><a href="https://github.com/andrewrk/clashos/blob/master/build.zig">树莓派 3 裸机街机游戏的构建脚本</a></li><li><a href="https://codeberg.org/ziglang/zig/src/branch/master/build.zig">Zig 编译器的构建脚本</a></li></ul><h2>支持广泛的编译目标</h2><p>Zig 通过“支持等级”体系来明确标注不同目标平台的支持程度。</p><p><a href="https://ziglang.org/download/0.17.0/release-notes.html#Target-Support">Zig 0.17 的目标支持表</a></p><p><a href="/intro/platform-support/">Zig master 分支的目标支持表</a></p><h2>对软件包维护者友好</h2><p>尽管 Zig 已经实现自举，但得益于<a href="/news/goodbye-cpp/">基于 WebAssembly 的引导流程</a>，从源码构建只需要系统的 C/C++ 工具链和 LLVM，按标准 CMake 步骤就能编出来。</p><p>对于希望彻底避开二进制文件的发行版，也有一套文档详尽的步骤，可以<a href="https://jakstys.lt/2024/zig-reproduced-without-binaries/">在不依赖任何二进制文件的情况下复现 Zig</a>。</p><p>我们希望未来能有社区力量用 C 实现一个 Zig 解释器，把这套引导流程进一步缩短到 O(1) 步。</p><p>构建系统把“系统集成”视作一种明确的构建意图。例如，<code>--system &lt;path&gt;</code> 标志会禁用依赖包拉取，并启用所有 <code>-fsys=[name]</code> 选项。这些“系统集成选项”在构建脚本中都能读到，方便软件包维护者和上游开发者默契协作：维护者需要打的补丁大大减少，上游作者也能针对系统集成构建做出有针对性的适配。</p><p>非 debug 的<a href="https://ziglang.org/documentation/master/#Optimization-Mode">构建模式</a>具有可复现性（确定性）。</p><p>官网还提供了 <a href="https://ziglang.org/download/index.json">JSON 格式的下载页</a>。</p>
   </div>
 
     </div>

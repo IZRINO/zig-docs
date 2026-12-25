@@ -8,48 +8,38 @@
     "headings": [
       {
         "depth": 2,
-        "slug": "intro-section-1",
-        "text": "选择正式发布版还是开发版？"
-      },
-      {
-        "depth": 2,
-        "slug": "intro-section-2",
-        "text": "安装 Zig"
+        "slug": "install",
+        "text": "安装"
       },
       {
         "depth": 3,
-        "slug": "direct",
-        "text": "直接下载"
-      },
-      {
-        "depth": 4,
-        "slug": "intro-section-4",
-        "text": "在 Windows 上设置 PATH"
-      },
-      {
-        "depth": 4,
-        "slug": "intro-section-5",
-        "text": "在 Linux、macOS 和 BSD 上设置 PATH"
+        "slug": "vscode",
+        "text": "Visual Studio Code"
       },
       {
         "depth": 3,
-        "slug": "managers",
-        "text": "包管理器"
+        "slug": "prebuilt",
+        "text": "下载预编译可执行文件"
       },
       {
         "depth": 4,
-        "slug": "intro-section-7",
-        "text": "Windows"
+        "slug": "version",
+        "text": "最新稳定版 vs 开发版"
       },
       {
         "depth": 4,
-        "slug": "intro-section-8",
-        "text": "macOS"
+        "slug": "path-windows",
+        "text": "在 Windows 上配置 PATH"
       },
       {
         "depth": 4,
-        "slug": "intro-section-9",
-        "text": "Linux"
+        "slug": "path-bash",
+        "text": "在 Bash 中配置 PATH"
+      },
+      {
+        "depth": 3,
+        "slug": "package-manager",
+        "text": "通过包管理器安装"
       },
       {
         "depth": 3,
@@ -58,22 +48,22 @@
       },
       {
         "depth": 2,
-        "slug": "intro-section-11",
+        "slug": "tools",
         "text": "推荐工具"
       },
       {
         "depth": 3,
-        "slug": "intro-section-12",
-        "text": "语法高亮与 LSP"
+        "slug": "ide",
+        "text": "IDE 集成"
       },
       {
         "depth": 2,
-        "slug": "intro-section-13",
+        "slug": "hello",
         "text": "运行 Hello World"
       },
       {
         "depth": 2,
-        "slug": "intro-section-14",
+        "slug": "next",
         "text": "下一步"
       }
     ]
@@ -128,7 +118,7 @@
       {
         "depth": 4,
         "slug": "stack-traces-on-all-targets",
-        "text": "所有目标上都有栈跟踪"
+        "text": "所有目标上都支持栈追踪"
       },
       {
         "depth": 3,
@@ -173,7 +163,7 @@
       {
         "depth": 3,
         "slug": "intro-section-18",
-        "text": "支持多种多样的目标"
+        "text": "支持广泛的编译目标"
       },
       {
         "depth": 3,
@@ -287,7 +277,7 @@
       {
         "depth": 3,
         "slug": "mutating-source",
-        "text": "就地修改源文件"
+        "text": "原地修改源文件"
       },
       {
         "depth": 2,
@@ -311,7 +301,7 @@
       {
         "depth": 2,
         "slug": "hello",
-        "text": "Hello world"
+        "text": "Hello World"
       },
       {
         "depth": 2,
@@ -380,12 +370,12 @@
       {
         "depth": 2,
         "slug": "intro-section-6",
-        "text": "简单"
+        "text": "简洁"
       },
       {
         "depth": 2,
         "slug": "intro-section-7",
-        "text": "工具"
+        "text": "工具链"
       }
     ]
   },
@@ -429,7 +419,7 @@
       {
         "depth": 2,
         "slug": "grammar-tokens",
-        "text": "词法标记"
+        "text": "词法单元"
       }
     ]
   }

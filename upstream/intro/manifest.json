@@ -13,12 +13,12 @@
     {
       "file": "upstream/intro/en/getting-started.html",
       "sourceUrl": "https://ziglang.org/intro/getting-started/",
-      "sha256": "75d5e2e8779b3227a7ab5cf7d66439a6b5ea3f2a88c01e9bd0a6d62af04ab0ec"
+      "sha256": "1b3f3b56c9638e27d3ae74151f242628a9da25aa2194661b35087badb343f9ba"
     },
     {
       "file": "upstream/intro/en/overview.html",
       "sourceUrl": "https://ziglang.org/intro/overview/",
-      "sha256": "925b1ff5d8fbc014c5e5bed084b995a2f09cc62eca73e9308f1c653995c9c957"
+      "sha256": "e9bae772b6ba56c96990b8f7a34af6f576dd0198da0372a0d452f834bcace420"
     },
     {
       "file": "upstream/intro/en/build-system.html",
@@ -33,37 +33,37 @@
     {
       "file": "upstream/intro/en/why_zig_rust_d_cpp.html",
       "sourceUrl": "https://ziglang.org/intro/why_zig_rust_d_cpp/",
-      "sha256": "c32bc684a7629b70745113eced4be9a954e7461d179356403d4ead63795e2628"
+      "sha256": "4a24120ce073a9c035d0a9c7d23e8849c269e7ebbbbadb4d1a4c677695b125b9"
     },
     {
       "file": "upstream/intro/zh-CN/getting-started.html",
       "translatedFrom": "upstream/intro/en/getting-started.html",
       "translation": "translations/intro/getting-started.zh-cn.json",
-      "sha256": "8c87556e78e38fa04bbd3e4dfb2b9c5ceb3f61146310f3560e9a594d2b5390fa"
+      "sha256": "940281d1c18d210129ff3dcfd0f5731626ac912e17d45e19066c279d48506426"
     },
     {
       "file": "upstream/intro/zh-CN/overview.html",
       "translatedFrom": "upstream/intro/en/overview.html",
       "translation": "translations/intro/overview.zh-cn.json",
-      "sha256": "6a68543d5abc66d9b8d8b9210dd7b388a762bd8665d56eea69860ebcdad6f15e"
+      "sha256": "ce62a79fdb6511ae5deb2d4460f0855a7602f249ff15e54b9af6f5ba1a5e635f"
     },
     {
       "file": "upstream/intro/zh-CN/build-system.html",
       "translatedFrom": "upstream/intro/en/build-system.html",
       "translation": "translations/intro/build-system.zh-cn.json",
-      "sha256": "bafa95730a3472c1d9b397f48c9452265218a0806ef3919fd9631d556b1cec33"
+      "sha256": "ce27d5f0bdecdfb51c80ad60252edf762bdee1fac41868a0dea1209e46e922cc"
     },
     {
       "file": "upstream/intro/zh-CN/samples.html",
       "translatedFrom": "upstream/intro/en/samples.html",
       "translation": "translations/intro/samples.zh-cn.json",
-      "sha256": "a978d8fcad6438f8bd18c39ebd589590ef99c25adf5fcaf039af4fdc6e7a9c9a"
+      "sha256": "e414247f868f8671e00fd9a7d8b53de2308017906fcbf60cff7f54cabc4726c5"
     },
     {
       "file": "upstream/intro/zh-CN/why_zig_rust_d_cpp.html",
       "translatedFrom": "upstream/intro/en/why_zig_rust_d_cpp.html",
       "translation": "translations/intro/why_zig_rust_d_cpp.zh-cn.json",
-      "sha256": "a55ded81aff724c64eac1545f0a3fe367dd18cad02f908acf7227de101f9b110"
+      "sha256": "fcb16a21ccbf386d0cbc43a63dd796e571ef6c841c765bfdb6d3f9cfed0c755b"
     }
   ]
 }

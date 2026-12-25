@@ -82,10 +82,10 @@
 <li><a href="#build-system">什么时候该用 Zig 构建系统？</a></li><li><a href="#getting-started">快速上手</a><ul><li>
 <a href="#simple">简单的可执行文件</a></li><li><a href="#installing-artifacts">安装构建产物</a></li><li><a href="#run-step">添加运行应用的便捷步骤</a></li></ul></li><li><a href="#basics">基础知识</a><ul><li>
 <a href="#user-options">用户提供的选项</a></li><li><a href="#standard-options">标准配置选项</a></li><li><a href="#conditional-compilation">用于条件编译的选项</a></li><li><a href="#static-library">静态库</a></li><li><a href="#dynamic-library">动态库</a></li><li><a href="#testing">测试</a></li><li><a href="#linking-to-system-libraries">链接系统库</a></li></ul></li><li><a href="#generating-files">生成文件</a><ul><li>
-<a href="#system-tools">运行系统工具</a></li><li><a href="#project-tools">运行项目自带的工具</a></li><li><a href="#embed-file">为 <code>@embedFile</code> 生成资源</a></li><li><a href="#generating-zig">生成 Zig 源代码</a></li><li><a href="#write-files">处理一个或多个生成的文件</a></li><li><a href="#mutating-source">就地修改源文件</a></li></ul></li><li><a href="#examples">实用示例</a><ul><li>
+<a href="#system-tools">运行系统工具</a></li><li><a href="#project-tools">运行项目自带的工具</a></li><li><a href="#embed-file">为 <code>@embedFile</code> 生成资源</a></li><li><a href="#generating-zig">生成 Zig 源代码</a></li><li><a href="#write-files">处理一个或多个生成的文件</a></li><li><a href="#mutating-source">原地修改源文件</a></li></ul></li><li><a href="#examples">实用示例</a><ul><li>
 <a href="#release">为多个目标构建以制作发布版</a></li></ul></li></ul>
     
-    <h1 id="build-system">什么时候该用 Zig 构建系统？</h1><p>基本命令 <code>zig build-exe</code>、<code>zig build-lib</code>、<code>zig build-obj</code> 和 <code>zig test</code> 通常就够用了。不过，有时项目需要再加一层抽象，来管理从源码构建的复杂性。</p><p>例如，可能出现下面这些情况：</p><ul><li>命令行变得太长、难以处理，你希望有个地方把它记下来。</li><li>你想构建很多东西，或者构建过程包含很多步骤。</li><li>你想利用并发和缓存来缩短构建时间。</li><li>你想为项目提供配置选项。</li><li>构建过程因目标系统和其他选项而异。</li><li>你的项目依赖其他项目。</li><li>你想避免对 cmake、make、shell、msvc、python 等不必要的依赖，让更多贡献者能够参与项目。</li><li>你想提供一个供第三方使用的包。</li><li>你想提供一种标准化的方式，让 IDE 等工具能从语义上理解如何构建项目。</li></ul><p>只要符合其中任何一种情况，项目就能从 Zig 构建系统中受益。</p><h1 id="getting-started">快速上手</h1><h2 id="simple">简单的可执行文件</h2><p>这个构建脚本从一个包含公开 <code>main</code> 函数定义的 Zig 文件创建可执行文件。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">hello.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+    <h1 id="build-system">什么时候该用 Zig 构建系统？</h1><p>平时用 <code>zig build-exe</code>、<code>zig build-lib</code>、<code>zig build-obj</code> 和 <code>zig test</code> 这几个基础命令往往就够了。不过，有些时候项目需要多加一层抽象，才能把从源码构建的复杂流程管明白。</p><p>比如，你可能遇到了下面这些情况之一：</p><ul><li>命令行越来越长、难以维护，你想找个地方把它固定写下来。</li><li>你需要构建很多产物，或者构建过程包含不少步骤。</li><li>你想利用并发和缓存来缩短构建耗时。</li><li>你想为项目对外提供配置选项。</li><li>构建流程会根据目标系统和其他选项有所不同。</li><li>你的项目依赖其他项目。</li><li>你想避免对 cmake、make、shell、msvc、python 等工具的不必要依赖，降低门槛让更多贡献者能参与进来。</li><li>你想把项目做成包，供第三方使用。</li><li>你想提供一种标准化的方式，让 IDE 等工具能从语义上理解如何构建这个项目。</li></ul><p>只要沾上其中任何一条，项目用上 Zig 构建系统都会省心不少。</p><h1 id="getting-started">快速上手</h1><h2 id="simple">简单的可执行文件</h2><p>这个构建脚本会从一个包含公开 <code>main</code> 函数定义的 Zig 文件创建可执行文件。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">hello.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>() !<span class="tok-type">void</span> {
     std.debug.print(<span class="tok-str">"Hello World!\n"</span>, .{});
@@ -106,13 +106,13 @@ Build Summary: 3/3 steps succeeded
 install success
 +- install hello success
    +- compile exe hello debug native success 1s MaxRSS:150M
-</samp></pre></figure><p></p><h2 id="installing-artifacts">安装构建产物</h2><p>和大多数构建系统一样，Zig 构建系统把项目建模为由步骤组成的有向无环图（DAG），这些步骤独立、并发地运行。</p><p>默认情况下，图中的主步骤是 <strong>Install</strong> 步骤，它的作用是把构建产物复制到最终存放的位置。Install 步骤一开始没有任何依赖，因此运行 <code>zig build</code> 时什么也不会发生。项目的构建脚本必须向待安装的内容中添加东西，上面的 <code>installArtifact</code> 函数调用做的就是这件事。</p><p><strong>输出</strong></p><pre><code>├── build.zig
+</samp></pre></figure><p></p><h2 id="installing-artifacts">安装构建产物</h2><p>和大多数构建系统一样，Zig 构建系统把项目建模成一张由步骤组成的有向无环图（DAG），各个步骤可以独立且并发地执行。</p><p>默认情况下，图里的主步骤是 <strong>Install</strong> 步骤，它的职责是把构建产物复制到最终存放位置。Install 步骤一开始没有任何依赖，所以直接跑 <code>zig build</code> 什么也不会发生。项目的构建脚本必须往安装清单里添加产物——上面调用 <code>installArtifact</code> 干的就是这件事。</p><p><strong>输出</strong></p><pre><code>├── build.zig
 ├── hello.zig
 ├── .zig-cache
 └── zig-out
     └── bin
         └── hello
-</code></pre><p>这次输出中生成了两个目录：<code>.zig-cache</code> 和 <code>zig-out</code>。第一个目录包含能让后续构建更快的文件，但这些文件不应提交到版本控制中，而且这个目录随时可以整个删除，不会有任何影响。</p><p>第二个目录 <code>zig-out</code> 是“安装前缀”。它对应标准文件系统层次结构中的概念。这个目录不是由项目选择的，而是由 <code>zig build</code> 的使用者通过 <code>--prefix</code> 标志（简写为 <code>-p</code>）指定的。</p><p>作为项目维护者，你决定把什么放进这个目录，但由用户决定把它安装到系统中的什么位置。构建脚本不能硬编码输出路径，因为这会破坏缓存、并发和可组合性，还会让最终用户感到烦恼。</p><h2 id="run-step">添加运行应用的便捷步骤</h2><p>通常会添加一个 <strong>Run</strong> 步骤，以便直接通过构建命令运行主应用。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">hello.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</code></pre><p>这次输出里生成了两个目录：<code>.zig-cache</code> 和 <code>zig-out</code>。第一个目录里放的是让后续构建提速的缓存文件，不应提交进版本控制，而且随时可以整个删掉，不会有任何副作用。</p><p>第二个目录 <code>zig-out</code> 是“安装前缀”，对应标准文件系统层级规范里的概念。这个目录不是由项目定死的，而是由 <code>zig build</code> 的使用者通过 <code>--prefix</code> 标志（简写为 <code>-p</code>）自行指定。</p><p>作为项目维护者，你决定要往这个目录里放哪些文件，而用户决定把它装到系统的哪个位置。构建脚本不能硬编码输出路径，否则不仅会破坏缓存、并发和可组合性，还会让最终用户很头疼。</p><h2 id="run-step">添加运行应用的便捷步骤</h2><p>通常会加一个 <strong>Run</strong> 步骤，方便直接通过构建命令来运行主程序。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">hello.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>() !<span class="tok-type">void</span> {
     std.debug.print(<span class="tok-str">"Hello World!\n"</span>, .{});
@@ -139,7 +139,7 @@ Build Summary: 3/3 steps succeeded
 run success
 +- run exe hello success 2ms
    +- compile exe hello debug native success 887ms MaxRSS:151M
-</samp></pre></figure><p></p><h1 id="basics">基础知识</h1><h2 id="user-options">用户提供的选项</h2><p>使用 <code>b.option</code> 让构建脚本可以由最终用户以及把本项目当作包依赖的其他项目进行配置。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">build.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</samp></pre></figure><p></p><h1 id="basics">基础知识</h1><h2 id="user-options">用户提供的选项</h2><p>使用 <code>b.option</code> 可以让最终用户以及把本项目当作包依赖的其他项目，都能灵活配置构建脚本。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">build.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">build</span>(b: *std.Build) <span class="tok-type">void</span> {
     <span class="tok-kw">const</span> windows = b.option(<span class="tok-type">bool</span>, <span class="tok-str">"windows"</span>, <span class="tok-str">"Target Microsoft Windows"</span>) <span class="tok-kw">orelse</span> <span class="tok-null">false</span>;
@@ -282,9 +282,9 @@ Advanced Options:
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>() !<span class="tok-type">void</span> {
     std.debug.print(<span class="tok-str">"Hello World!\n"</span>, .{});
-}</code></pre></figure><p></p><p>请注意这几行：</p><pre><code>Project-Specific Options:
+}</code></pre></figure><p></p><p>请重点看这几行：</p><pre><code>Project-Specific Options:
   -Dwindows=[bool]             Target Microsoft Windows
-</code></pre><p>帮助菜单的这一部分是根据运行 <code>build.zig</code> 的逻辑自动生成的。用户可以通过这种方式发现构建脚本的配置选项。</p><h2 id="standard-options">标准配置选项</h2><p>前面我们用了一个布尔标志来指示是否为 Windows 构建。不过，还可以做得更好。</p><p>大多数项目都希望能修改目标和优化设置。为了推广这些选项的标准命名约定，Zig 提供了辅助函数 <code>standardTargetOptions</code> 和 <code>standardOptimizeOption</code>。</p><p>标准目标选项让运行 <code>zig build</code> 的人可以选择为哪个目标构建。默认允许任何目标；不作选择时，以宿主系统为目标。此外还有用于限制所支持目标集合的选项。</p><p>标准优化选项让运行 <code>zig build</code> 的人可以在 <code>Debug</code>、<code>ReleaseSafe</code>、<code>ReleaseFast</code> 和 <code>ReleaseSmall</code> 之间选择。默认情况下，构建脚本不会把任何一种发布选项视为首选，用户必须自己作出选择，才能创建发布构建。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">hello.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</code></pre><p>帮助菜单的这一段是根据运行 <code>build.zig</code> 的逻辑自动生成的，用户借此就能发现构建脚本对外暴露了哪些配置选项。</p><h2 id="standard-options">标准配置选项</h2><p>前面我们用了一个布尔标志来控制是否为 Windows 构建，不过我们还可以做得更好。</p><p>大多数项目都希望开放修改目标平台和优化设置的选项。为了统一这些常用选项的命名规范，Zig 提供了 <code>standardTargetOptions</code> 和 <code>standardOptimizeOption</code> 两个辅助函数。</p><p>标准目标选项让运行 <code>zig build</code> 的人可以指定构建目标。默认允许任意目标；如果没指定，就以宿主系统为目标。此外，也支持通过其他选项来限定允许的目标集合。</p><p>标准优化选项让运行 <code>zig build</code> 的人可以在 <code>Debug</code>、<code>ReleaseSafe</code>、<code>ReleaseFast</code> 和 <code>ReleaseSmall</code> 之间选择。默认情况下，构建脚本不会替你预设首选的发布选项，用户必须明确作出选择才能创建发布构建。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">hello.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>() !<span class="tok-type">void</span> {
     std.debug.print(<span class="tok-str">"Hello World!\n"</span>, .{});
@@ -308,7 +308,7 @@ Build Summary: 3/3 steps succeeded
 install success
 +- install hello success
    +- compile exe hello small x86_64-windows success 2s MaxRSS:167M
-</samp></pre></figure><p></p><p>现在，我们的 <code>--help</code> 菜单包含了更多条目：</p><pre><code>Project-Specific Options:
+</samp></pre></figure><p></p><p>现在，我们的 <code>--help</code> 菜单里多了不少新选项：</p><pre><code>Project-Specific Options:
   -Dtarget=[string]            The CPU architecture, OS, and ABI to build for
   -Dcpu=[string]               Target CPU features to add or subtract
   -Doptimize=[enum]            Prioritize performance, safety, or binary size (-O flag)
@@ -317,10 +317,10 @@ install success
                                    ReleaseSafe
                                    ReleaseFast
                                    ReleaseSmall
-</code></pre><p>完全可以直接通过 <code>b.option</code> 创建这些选项，但这个 API 为这些常用设置提供了一套通用的命名约定。</p><p>在终端输出中可以看到，我们传入了 <code>-Dtarget=x86_64-windows -Doptimize=ReleaseSmall</code>。与第一个示例相比，现在安装前缀中的文件不同了：</p><pre><code>zig-out/
+</code></pre><p>当然，你完全可以直接用 <code>b.option</code> 手动创建这些选项，但这套 API 为高频配置项提供了社区通用的命名规范。</p><p>留意终端输出，这次我们传入了 <code>-Dtarget=x86_64-windows -Doptimize=ReleaseSmall</code>。和第一个示例相比，安装前缀里生成的文件就不一样了：</p><pre><code>zig-out/
 └── bin
     └── hello.exe
-</code></pre><h2 id="conditional-compilation">用于条件编译的选项</h2><p>要把选项从构建脚本传入项目的 Zig 代码，可以使用 <code>Options</code> 步骤。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">app.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</code></pre><h2 id="conditional-compilation">用于条件编译的选项</h2><p>想把选项从构建脚本传进项目的 Zig 代码，可以用 <code>Options</code> 步骤。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">app.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 <span class="tok-kw">const</span> config = <span class="tok-builtin">@import</span>(<span class="tok-str">"config"</span>);
 
 <span class="tok-kw">const</span> semver = std.SemanticVersion.parse(config.version) <span class="tok-kw">catch</span> <span class="tok-kw">unreachable</span>;
@@ -367,7 +367,7 @@ install success
 +- install app success
    +- compile exe app debug native success 673ms MaxRSS:149M
       +- options success
-</samp></pre></figure><p></p><p>在这个示例中，<code>@import("config")</code> 提供的数据在编译时已知，因此不会触发 <code>@compileError</code>。如果传入 <code>-Dversion=0.2.3</code> 或省略这个选项，就会看到 <code>app.zig</code> 的编译因“too old”错误而失败。</p><h2 id="static-library">静态库</h2><p>这个构建脚本用 Zig 代码创建一个静态库，再用另一段使用该库的 Zig 代码创建一个可执行文件。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">fizzbuzz.zig</cite></figcaption><pre><code><span class="tok-kw">export</span> <span class="tok-kw">fn</span> <span class="tok-fn">fizzbuzz</span>(n: <span class="tok-type">usize</span>) ?[*:<span class="tok-number">0</span>]<span class="tok-kw">const</span> <span class="tok-type">u8</span> {
+</samp></pre></figure><p></p><p>在这个示例里，<code>@import("config")</code> 提供的数据在编译时已知，所以不会触发 <code>@compileError</code>。要是我们传入 <code>-Dversion=0.2.3</code> 或者干脆省掉这个选项，就会看到 <code>app.zig</code> 编译失败，报出“too old”错误。</p><h2 id="static-library">静态库</h2><p>这个构建脚本会用一段 Zig 代码编译出静态库，再用另一段调用它的 Zig 代码编译出可执行文件。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">fizzbuzz.zig</cite></figcaption><pre><code><span class="tok-kw">export</span> <span class="tok-kw">fn</span> <span class="tok-fn">fizzbuzz</span>(n: <span class="tok-type">usize</span>) ?[*:<span class="tok-number">0</span>]<span class="tok-kw">const</span> <span class="tok-type">u8</span> {
     <span class="tok-kw">if</span> (n % <span class="tok-number">5</span> == <span class="tok-number">0</span>) {
         <span class="tok-kw">if</span> (n % <span class="tok-number">3</span> == <span class="tok-number">0</span>) {
             <span class="tok-kw">return</span> <span class="tok-str">"fizzbuzz"</span>;
@@ -434,15 +434,15 @@ Build Summary: 3/3 steps succeeded
 install success
 +- install fizzbuzz success
    +- compile lib fizzbuzz debug native success 109ms MaxRSS:98M
-</samp></pre></figure><p></p><p>在这种情况下，最终只有静态库会被安装：</p><pre><code>zig-out/
+</samp></pre></figure><p></p><p>在这种情况下，最终只会安装静态库：</p><pre><code>zig-out/
 └── lib
     └── libfizzbuzz.a
-</code></pre><p>不过，仔细看会发现，构建脚本中有一个选项可以同时安装演示程序。如果再传入 <code>-Denable-demo</code>，就会在安装前缀中看到：</p><pre><code>zig-out/
+</code></pre><p>不过仔细看构建脚本，里面还留了一个同时安装演示程序的选项。如果我们额外加上 <code>-Denable-demo</code>，安装前缀里就会多出演示程序：</p><pre><code>zig-out/
 ├── bin
 │&nbsp;&nbsp; └── demo
 └── lib
     └── libfizzbuzz.a
-</code></pre><p>注意，尽管无条件地调用了 <code>addExecutable</code>，但除非通过 <code>-Denable-demo</code> 请求，构建系统实际上并不会浪费时间去构建 <code>demo</code> 可执行文件，因为构建系统基于带依赖边的有向无环图。</p><h2 id="dynamic-library">动态库</h2><p>这里所有文件都与<a href="#static-library">静态库</a>示例相同，只是修改了 <code>build.zig</code> 文件。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">build.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</code></pre><p>注意，尽管脚本里无条件调用了 <code>addExecutable</code>，但只要没传入 <code>-Denable-demo</code>，构建系统其实压根不会花时间去编译 <code>demo</code> 可执行文件——因为整个构建系统基于带依赖边的有向无环图，只执行真正被依赖到的节点。</p><h2 id="dynamic-library">动态库</h2><p>这里其余文件都沿用<a href="#static-library">静态库</a>示例，只改动了 <code>build.zig</code> 文件。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">build.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">build</span>(b: *std.Build) <span class="tok-type">void</span> {
     <span class="tok-kw">const</span> target = b.standardTargetOptions(.{});
@@ -470,9 +470,9 @@ install success
     ├── libfizzbuzz.so -&gt; libfizzbuzz.so.1
     ├── libfizzbuzz.so.1 -&gt; libfizzbuzz.so.1.2.3
     └── libfizzbuzz.so.1.2.3
-</code></pre><p>和静态库示例一样，要让可执行文件链接这个库，可以使用这样的代码：</p><pre><code class="zig"><span class="constant variable_builtin type variable">exe</span><span class="punctuation_delimiter">.</span><span class="type constant variable_builtin function_call variable_member variable">linkLibrary</span><span class="punctuation_bracket">(</span><span class="constant variable_builtin type variable">libfizzbuzz</span><span class="punctuation_bracket">)</span><span class="punctuation_delimiter">;</span>
+</code></pre><p>和静态库示例一样，想让可执行文件链接这个动态库，可以这样写：</p><pre><code class="zig"><span class="constant variable_builtin type variable">exe</span><span class="punctuation_delimiter">.</span><span class="type constant variable_builtin function_call variable_member variable">linkLibrary</span><span class="punctuation_bracket">(</span><span class="constant variable_builtin type variable">libfizzbuzz</span><span class="punctuation_bracket">)</span><span class="punctuation_delimiter">;</span>
 </code></pre>
-<h2 id="testing">测试</h2><p>单个文件可以直接用 <code>zig test foo.zig</code> 测试；更复杂的用例则可以通过构建脚本编排测试来解决。</p><p>使用构建脚本时，单元测试在构建图中分为两个不同的步骤：<strong>Compile</strong> 步骤和 <strong>Run</strong> 步骤。如果不调用 <code>addRunArtifact</code> 在这两个步骤之间建立依赖边，单元测试就不会执行。</p><p><em>Compile</em> 步骤可以像任何可执行文件、库或目标文件一样配置，例如<a href="#linking-to-system-libraries">链接系统库</a>、设置目标选项，或者添加额外的编译单元。</p><p><em>Run</em> 步骤可以像任何 Run 步骤一样配置，例如在宿主机无法执行该二进制文件时跳过执行。</p><p>使用构建系统运行单元测试时，构建运行器和测试运行器通过 <em>stdin</em> 和 <em>stdout</em> 通信，从而并发运行多个单元测试套件，并以有意义的方式报告测试失败，而不会让各自的输出混在一起。这也是<a href="https://github.com/ziglang/zig/issues/15091">在单元测试中写入<em>标准输出</em>会出问题</a>的原因之一：它会干扰这条通信通道。另一方面，这一机制将使一项即将推出的功能成为可能，也就是<a href="https://github.com/ziglang/zig/issues/1356">让单元测试能够预期发生 <em>panic</em></a>。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">main.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+<h2 id="testing">测试</h2><p>单个文件直接用 <code>zig test foo.zig</code> 就能测；遇到更复杂的测试场景，则可以交给构建脚本来编排。</p><p>使用构建脚本时，单元测试在构建图里拆成两个独立步骤：<strong>Compile</strong> 步骤和 <strong>Run</strong> 步骤。如果不调用 <code>addRunArtifact</code> 在两者之间建立依赖边，单元测试是不会跑起来的。</p><p><em>Compile</em> 步骤的配置方式和任意可执行文件、库或目标文件完全一致，比如<a href="#linking-to-system-libraries">链接系统库</a>、设置目标选项，或是添加额外的编译单元。</p><p><em>Run</em> 步骤也和普通 Run 步骤一样配置，比如宿主机跑不了目标二进制文件时直接跳过执行。</p><p>用构建系统跑单元测试时，构建运行器和测试运行器会通过 <em>stdin</em> 和 <em>stdout</em> 通信，这样才能并发执行多个测试套件，并清晰地汇总失败报告而不把输出搅成一团。这也是为什么<a href="https://github.com/ziglang/zig/issues/15091">在单元测试里直接写<em>标准输出</em>会出问题</a>——它会干扰这条通信通道。反过来说，这套机制也为一项即将推出的新特性铺平了道路：<a href="https://github.com/ziglang/zig/issues/1356">让单元测试能够预期发生 <em>panic</em></a>。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">main.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">test</span> <span class="tok-str">"simple test"</span> {
     <span class="tok-kw">var</span> list = std.ArrayList(<span class="tok-type">i32</span>).init(std.testing.allocator);
@@ -552,7 +552,7 @@ test transitive failure
 |  +- compile test debug x86_64-linux 1 errors
 +- run test transitive failure
    +- compile test debug aarch64-macos 1 errors
-</samp></pre></figure><p></p><p>在这种情况下，为单元测试启用 <code>skip_foreign_checks</code> 可能是个不错的调整：</p><pre><code class="diff"><span class="attribute">@@ -23,6 +23,7 @@</span>
+</samp></pre></figure><p></p><p>这种情况下，给单元测试开启 <code>skip_foreign_checks</code> 是个不错的调整：</p><pre><code class="diff"><span class="attribute">@@ -23,6 +23,7 @@</span>
          });
 
          const run_unit_tests = b.addRunArtifact(unit_tests);
@@ -595,7 +595,7 @@ test transitive failure
 <span class="tok-comment">// zig-doctest: build-system --collapseable -- test --summary all</span></code></pre></figure><figure><figcaption class="shell-cap">Shell</figcaption><pre><samp>$ <kbd>zig build --summary all</kbd>
 Build Summary: 1/1 steps succeeded
 install success
-</samp></pre></figure><p></p><h2 id="linking-to-system-libraries">链接系统库</h2><p>要满足库依赖，有两种选择：</p><ol><li>通过 Zig 构建系统提供这些库（参见“包管理”和<a href="#static-library">静态库</a>）。</li><li>使用宿主系统提供的文件。</li></ol><p>对上游项目维护者来说，通过 Zig 构建系统获取这些库阻力最小，也把配置的权力交到了维护者手中。所有用这种方式构建的人都会得到可重现、彼此一致的结果，而且它在每个操作系统上都能工作，甚至支持交叉编译。此外，项目还可以精确地决定要基于整个依赖树中每个依赖的哪个确切版本来构建。这预计会是依赖外部库时普遍首选的方式。</p><p>不过，如果要把软件打包进 Debian、Homebrew 或 Nix 等软件仓库，就必须链接系统库。因此，构建脚本必须<a href="https://github.com/ziglang/zig/issues/14281">检测构建模式</a>并据此进行配置。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">build.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</samp></pre></figure><p></p><h2 id="linking-to-system-libraries">链接系统库</h2><p>要满足库依赖，有两种路子：</p><ol><li>通过 Zig 构建系统提供这些库（参见“包管理”和<a href="#static-library">静态库</a>）。</li><li>直接使用宿主系统里装好的库文件。</li></ol><p>对上游项目维护者而言，通过 Zig 构建系统获取这些库阻力最小，也把配置权牢牢握在了自己手里。所有用这种方式构建的人都能得到可复现、彼此一致的结果，在每个操作系统上都能顺利运行，甚至直接支持交叉编译。此外，项目还能精确锁定整个依赖树里每一个库的具体版本。这预计会成为依赖外部库时的主流首选方式。</p><p>不过，如果要把软件打包进 Debian、Homebrew 或 Nix 等软件仓库，就必须链接系统库。因此，构建脚本需要<a href="https://github.com/ziglang/zig/issues/14281">检测构建模式</a>，并据此完成配置。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">build.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">build</span>(b: *std.Build) <span class="tok-type">void</span> {
     <span class="tok-kw">const</span> exe = b.addExecutable(.{
@@ -615,7 +615,7 @@ Build Summary: 3/3 steps succeeded
 install success
 +- install zip success
    +- compile exe zip debug native success 605ms MaxRSS:147M
-</samp></pre></figure><p></p><p><code>zig build</code> 的使用者可以用 <code>--search-prefix</code> 提供额外的目录，在查找静态库和动态库时，这些目录也会被视为“系统目录”。</p><h1 id="generating-files">生成文件</h1><h2 id="system-tools">运行系统工具</h2><p>这个版本的 hello world 需要在同一路径下找到 <code>word.txt</code> 文件，我们想用一个系统工具从 JSON 文件生成它。</p><p>注意，系统依赖会让用户更难构建你的项目。例如，这个构建脚本依赖 <code>jq</code>，而大多数 Linux 发行版默认不带这个工具，Windows 用户也可能不熟悉它。</p><p>下一节会把 <code>jq</code> 换成源码树中自带的一个 Zig 工具，这是更推荐的做法。</p><p><strong><code>words.json</code></strong></p><pre><code class="json">{
+</samp></pre></figure><p></p><p><code>zig build</code> 的使用者可以通过 <code>--search-prefix</code> 追加额外目录，在查找静态库和动态库时，这些目录同样会被视作“系统目录”。</p><h1 id="generating-files">生成文件</h1><h2 id="system-tools">运行系统工具</h2><p>这个版本的 Hello World 需要在同路径下找到 <code>word.txt</code> 文件，我们打算用系统工具从 JSON 文件把它生成出来。</p><p>注意，引入系统工具依赖会增加用户构建项目的门槛。比如这个构建脚本依赖 <code>jq</code>，大多数 Linux 发行版默认并不带它，Windows 用户对它也可能并不熟悉。</p><p>下一节我们会把 <code>jq</code> 换成源码树里自带的 Zig 工具，这才是更推荐的做法。</p><p><strong><code>words.json</code></strong></p><pre><code class="json">{
   <span class="string_special_key string">"en"</span>: <span class="string">"world"</span>,
   <span class="string_special_key string">"it"</span>: <span class="string">"mondo"</span>,
   <span class="string_special_key string">"ja"</span>: <span class="string">"世界"</span>
@@ -682,7 +682,7 @@ install success
 </samp></pre></figure><p></p><p><strong>输出</strong></p><pre><code>zig-out
 ├── hello
 └── word.txt
-</code></pre><p>注意 <code>captureStdOut</code> 如何用 <code>jq</code> 调用的输出创建一个临时文件。</p><h2 id="project-tools">运行项目自带的工具</h2><p>这个版本的 hello world 需要在同一路径下找到 <code>word.txt</code> 文件，我们想在构建时对一个 JSON 文件调用 Zig 程序来生成它。</p><p><strong><code>tools/words.json</code></strong></p><pre><code class="json">{
+</code></pre><p>注意看 <code>captureStdOut</code> 是如何把 <code>jq</code> 调用的输出存成临时文件的。</p><h2 id="project-tools">运行项目自带的工具</h2><p>这个版本的 Hello World 需要在同路径下找到 <code>word.txt</code> 文件，我们打算在构建时调用一个 Zig 程序，从 JSON 文件把它生成出来。</p><p><strong><code>tools/words.json</code></strong></p><pre><code class="json">{
   <span class="string_special_key string">"en"</span>: <span class="string">"world"</span>,
   <span class="string_special_key string">"it"</span>: <span class="string">"mondo"</span>,
   <span class="string_special_key string">"ja"</span>: <span class="string">"世界"</span>
@@ -836,7 +836,7 @@ install success
 </samp></pre></figure><p></p><p><strong>输出</strong></p><pre><code>zig-out
 ├── hello
 └── word.txt
-</code></pre><h2 id="embed-file">为 <code>@embedFile</code> 生成资源</h2><p>这个版本的 hello world 想要 <code>@embedFile</code> 一个在构建时生成的资源，我们会用一个用 Zig 编写的工具来生成它。</p><p><strong><code>tools/words.json</code></strong></p><pre><code class="json">{
+</code></pre><h2 id="embed-file">为 <code>@embedFile</code> 生成资源</h2><p>这个版本的 Hello World 需要 <code>@embedFile</code> 一个构建时生成的资源文件，我们会用 Zig 写一个小工具来生成它。</p><p><strong><code>tools/words.json</code></strong></p><pre><code class="json">{
   <span class="string_special_key string">"en"</span>: <span class="string">"world"</span>,
   <span class="string_special_key string">"it"</span>: <span class="string">"mondo"</span>,
   <span class="string_special_key string">"ja"</span>: <span class="string">"世界"</span>
@@ -974,7 +974,7 @@ install success
 </samp></pre></figure><p></p><p><strong>输出</strong></p><pre><code>zig-out/
 └── bin
  &nbsp;&nbsp; └── hello
-</code></pre><h2 id="generating-zig">生成 Zig 源代码</h2><p>这个构建文件用一个 Zig 程序生成 Zig 文件，然后把它作为模块依赖提供给主程序。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">main.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</code></pre><h2 id="generating-zig">生成 Zig 源代码</h2><p>这个构建脚本先运行一个 Zig 程序生成 Zig 源文件，再把它作为模块依赖提供给主程序。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">main.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 <span class="tok-kw">const</span> Person = <span class="tok-builtin">@import</span>(<span class="tok-str">"person"</span>).Person;
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>() !<span class="tok-type">void</span> {
@@ -1050,7 +1050,7 @@ install success
 </samp></pre></figure><p></p><p><strong>输出</strong></p><pre><code>zig-out/
 └── bin
  &nbsp;&nbsp; └── hello
-</code></pre><h2 id="write-files">处理一个或多个生成的文件</h2><p><strong>WriteFiles</strong> 步骤可以生成一个或多个共享同一父目录的文件。生成的目录位于本地 <code>.zig-cache</code> 中，每个生成的文件都可以单独作为 <code>std.Build.LazyPath</code> 使用。父目录本身也可以作为 <code>LazyPath</code> 使用。</p><p>这个 API 既支持把任意字符串写入生成的目录，也支持把文件复制进去。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">main.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</code></pre><h2 id="write-files">处理一个或多个生成的文件</h2><p><strong>WriteFiles</strong> 步骤可以生成共享同一个父目录的一个或多个文件。生成的目录位于本地 <code>.zig-cache</code> 中，其中每个生成文件都可以单独作为 <code>std.Build.LazyPath</code> 使用，父目录本身也可以作为 <code>LazyPath</code> 使用。</p><p>这套 API 既可以把任意字符串直接写入生成目录，也能把现有文件复制进去。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">main.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>() !<span class="tok-type">void</span> {
     std.debug.print(<span class="tok-str">"hello world\n"</span>, .{});
@@ -1088,7 +1088,7 @@ install success
          +- compile exe app debug native success 702ms MaxRSS:154M
 </samp></pre></figure><p></p><p><strong>输出</strong></p><pre><code>zig-out/
 └── project.tar.gz
-</code></pre><h2 id="mutating-source">就地修改源文件</h2><p>项目把生成的文件提交到版本控制中并不常见，但有时确实会这样做。如果生成的文件很少更新，而更新过程又有繁重的系统依赖（<em>只</em>在更新过程中才有），这样做就很有用。<strong>UpdateSourceFiles</strong> 提供了完成这项任务的方法。</p><p>使用这项功能时要小心：它不应在正常构建过程中使用，而应作为一个工具，由有意更新源文件的开发者运行，更新后的文件随后提交到版本控制中。如果在正常构建过程中这样做，就会导致缓存和并发方面的 bug。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">proto_gen.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+</code></pre><h2 id="mutating-source">原地修改源文件</h2><p>把生成的文件提交进版本控制虽然不多见，但有时确实派得上用场——比如这些文件很少变动，而且更新过程依赖繁重的系统工具（<em>但仅限</em>更新那一刻）。<strong>UpdateSourceFiles</strong> 正是为此准备的。</p><p>使用这项功能时务必谨慎：它不应该放在正常构建流程里运行，而只适合当作开发工具，由开发者主动执行来更新源文件，再把更新后的文件提交进版本控制。要是放进正常构建流程，就会引发缓存和并发方面的 bug。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">proto_gen.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">pub</span> <span class="tok-kw">fn</span> <span class="tok-fn">main</span>() !<span class="tok-type">void</span> {
     <span class="tok-kw">var</span> arena_state = std.heap.ArenaAllocator.init(std.heap.page_allocator);
@@ -1165,7 +1165,7 @@ update-protocol<span class="sgr-32m"> success</span>
    └─ run proto_gen (protocol.zig)<span class="sgr-32m"> success</span><span class="sgr-2m"> 401us</span><span class="sgr-2m"> MaxRSS:1M</span>
       └─ zig build-exe proto_gen Debug native<span class="sgr-32m"> success</span><span class="sgr-2m"> 1s</span><span class="sgr-2m"> MaxRSS:183M</span>
 </code></pre>
-<p>运行这条命令后，<code>src/protocol.zig</code> 会被就地更新。</p><h1 id="examples">实用示例</h1><h2 id="release">为多个目标构建以制作发布版</h2><p>在这个示例中，我们会在创建 <code>InstallArtifact</code> 步骤时修改一些默认设置，把每个目标的构建结果放到安装路径中单独的子目录里。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">build.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
+<p>运行这条命令后，<code>src/protocol.zig</code> 就会原地更新。</p><h1 id="examples">实用示例</h1><h2 id="release">为多个目标构建以制作发布版</h2><p>在这个示例里，我们在创建 <code>InstallArtifact</code> 步骤时修改了一点默认设置，让每个目标平台的构建产物都放进安装路径下各自独立的子目录中。</p><p></p><figure><figcaption class="zig-cap"><cite class="file">build.zig</cite></figcaption><pre><code><span class="tok-kw">const</span> std = <span class="tok-builtin">@import</span>(<span class="tok-str">"std"</span>);
 
 <span class="tok-kw">const</span> targets: []<span class="tok-kw">const</span> std.Target.Query = &amp;.{
     .{ .cpu_arch = .aarch64, .os_tag = .macos },

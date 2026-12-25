@@ -79,43 +79,42 @@
     
     <h1 class="title">快速入门</h1>
     <ul>
-<li>选择正式发布版还是开发版？</li><li>安装 Zig<ul><li>
-<a href="#direct">直接下载</a><ul><li>
-在 Windows 上设置 PATH</li><li>在 Linux、macOS 和 BSD 上设置 PATH</li></ul></li><li><a href="#managers">包管理器</a><ul><li>
-Windows</li><li>macOS</li><li>Linux</li></ul></li><li><a href="#source">从源码构建</a></li></ul></li><li>推荐工具<ul><li>
-语法高亮与 LSP</li></ul></li><li>运行 Hello World</li><li>下一步</li></ul>
+<li><a href="#install">安装</a><ul><li>
+<a href="#vscode">Visual Studio Code</a></li><li><a href="#prebuilt">下载预编译可执行文件</a><ul><li>
+<a href="#version">最新稳定版 vs 开发版</a></li><li><a href="#path-windows">在 Windows 上配置 PATH</a></li><li><a href="#path-bash">在 Bash 中配置 PATH</a></li></ul></li><li><a href="#package-manager">通过包管理器安装</a></li><li><a href="#source">从源码构建</a></li></ul></li><li><a href="#tools">推荐工具</a><ul><li>
+<a href="#ide">IDE 集成</a></li></ul></li><li><a href="#hello">运行 Hello World</a></li><li><a href="#next">下一步</a></li></ul>
     
-    <h1>选择正式发布版还是开发版？</h1><p>一般来说，正式发布版更适合有依赖、重视稳定性的项目；开发版则面向希望参与 Zig 项目开发的人。</p><p>Zig 的安装包是自包含的归档文件，可以放在系统中的任意位置。多个版本的 Zig 可以同时存在，互不干扰。</p><h1>安装 Zig</h1><h2 id="direct">直接下载</h2><p>这是获取 Zig 最直接的方式：从<a href="/download/">下载</a>页面获取适用于你所用平台的 Zig 压缩包，解压到某个目录，再将该目录加入 <code>PATH</code>，就能在任意位置调用 <code>zig</code>。</p><h3>在 Windows 上设置 PATH</h3><p>要在 Windows 上设置 PATH，请在 PowerShell 中运行下列代码片段中的<strong>一段</strong>。根据需要，选择在系统范围内应用此更改（需要以管理员权限运行 PowerShell），还是只对当前用户生效，并且<strong>务必修改代码片段，使其指向你的 Zig 所在的位置</strong>。<code>C:</code> 前面的 <code>;</code> 不是笔误。</p><p>系统范围（<strong>管理员</strong> PowerShell）：</p><pre><code>[Environment]::SetEnvironmentVariable(
+    <h1 id="install">安装</h1><p>从功能上看，一套完整的 Zig 安装只包含两样东西：</p><ol><li>zig 可执行文件</li><li>lib/ 目录</li></ol><p>运行时，zig 可执行文件会以自身位置为起点，沿文件系统逐级向上查找 lib/ 目录：</p><ul><li>lib/</li><li>lib/zig/</li><li>../lib/</li><li>../lib/zig/</li><li>（以此类推）</li></ul><p>换句话说，你可以<strong>把 Zig 的发布包解压到任意目录</strong>，马上就能开始用。由于 Zig 的安装目录是完全自包含的，多个版本的 Zig 可以轻松共存、互不干扰。你无需使用第三方版本管理工具，它们反而会给你的供应链多添一道潜在的安全隐患。</p><p>lib/ 目录里的文件都是“热生效”的——只要你修改了它们，改动就会自动立刻生效。请谨慎使用这项能力：拿来折腾实验很方便，但如果你忘了自己给某个 Zig 安装目录打过补丁，后面排查问题时就会让人摸不着头脑。</p><h2 id="vscode">Visual Studio Code</h2><p>如果你正在使用 Visual Studio Code，直接安装 <a href="https://marketplace.visualstudio.com/items?itemName=ziglang.vscode-zig">Zig 官方 Visual Studio Code 扩展</a>即可。</p><p>这个扩展会根据项目 <code>build.zig.zon</code> 文件中的 <code>minimum_zig_version</code> 字段，自动为你管理 Zig 的安装版本。</p><p>就这么简单，环境已经搞定了！直接跳到<a href="#hello">运行 Hello World</a> 吧。</p><h2 id="prebuilt">下载预编译可执行文件</h2><p>除非你打算参与编译器本身的开发贡献（那样的话你需要<a href="#source">从源码构建</a>），否则都推荐这种方式。</p><p><a href="/download/">下载</a>适用于你这台电脑的压缩包并解压即可。</p><p>你可以选择把 zig 加入 <code>PATH</code> 环境变量；或者如果你对全局状态有洁癖，也可以每次调用 zig 时都直接写可执行文件的完整路径。只要善用 <code>zig build</code>，再配合 Ctrl+R 这类 shell 功能，其实并不像听起来那么麻烦。</p><h3 id="version">最新稳定版 vs 开发版</h3><p><strong>一般建议优先使用最新的 Zig 稳定版</strong>，因为稳定的版本能让你专注开发自己的应用，也方便生态里的各个项目协同配合。</p><p>不过，如果你想参与 Zig 项目本身的开发，就需要用到开发版。举个例子：如果你在 Zig 中发现了 bug，提交报告前先在最新的开发版里确认一下问题是否依然存在，会是很好的礼节。</p><p>此外，抢先试用新特性并及时给出早期反馈的人，对 Zig 项目的演进方向往往也更有影响力。</p><h3 id="path-windows">在 Windows 上配置 PATH</h3><p>要在 Windows 上配置 PATH，请在 PowerShell 中运行下面两段代码中的<strong>一段</strong>。按你的需求决定是系统级生效（需要以管理员权限运行 PowerShell），还是只对当前用户生效，而且<strong>一定要把代码里的路径改成你本地 Zig 实际存放的位置</strong>。<code>C:</code> 前面的 <code>;</code> 不是笔误。</p><p>系统级（<strong>管理员</strong> PowerShell）：</p><pre><code>[Environment]::SetEnvironmentVariable(
    "Path",
    [Environment]::GetEnvironmentVariable("Path", "Machine") + ";C:\your-path\zig-windows-x86_64-your-version",
    "Machine"
 )
-</code></pre><p>用户范围（PowerShell）：</p><pre><code>[Environment]::SetEnvironmentVariable(
+</code></pre><p>用户级（PowerShell）：</p><pre><code>[Environment]::SetEnvironmentVariable(
    "Path",
    [Environment]::GetEnvironmentVariable("Path", "User") + ";C:\your-path\zig-windows-x86_64-your-version",
    "User"
 )
-</code></pre><p>完成后，重新启动 PowerShell。</p><h3>在 Linux、macOS 和 BSD 上设置 PATH</h3><p>将 zig 可执行文件所在的位置加入 PATH 环境变量。</p><p>通常的做法是在 shell 启动脚本（<code>.profile</code>、<code>.zshrc</code>……）中添加一行 export。</p><pre><code class="bash"><span class="keyword">export</span> <span class="property">PATH</span>=<span class="operator">$</span><span class="property">PATH</span>:~/path/to/zig
+</code></pre><p>设置完成后，重启一下 PowerShell 即可。</p><h3 id="path-bash">在 Bash 中配置 PATH</h3><p>如果你的主目录里还没有 <code>~/bin</code>，就把下面这行加到 <code>~/.bashrc</code> 中：</p><pre><code class="bash"><span class="keyword">export</span> <span class="property">PATH</span>=~/bin:<span class="operator">$</span><span class="property">PATH</span>
 </code></pre>
-<p>完成后，用 <code>source</code> 重新加载启动文件，或者重新启动 shell。</p><h2 id="managers">包管理器</h2><h3>Windows</h3><p><strong>WinGet</strong><br>Zig 已在 <a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/z/zig/zig">WinGet</a> 上提供。</p><pre><code>winget install -e --id zig.zig
-</code></pre><p><strong>Chocolatey</strong><br>Zig 已在 <a href="https://chocolatey.org/packages/zig">Chocolatey</a> 上提供。</p><pre><code>choco install zig
-</code></pre><p><strong>Scoop</strong><br>Zig 已在 <a href="https://scoop.sh/#/apps?q=zig&amp;id=7e124d6047c32d426e4143ab395d863fc9d6d491">Scoop</a> 上提供。</p><pre><code>scoop install zig
-</code></pre><p>最新<a href="https://scoop.sh/#/apps?q=zig&amp;id=921df07e75042de645204262e784a17c2421944c">开发版</a>：</p><pre><code>scoop bucket add versions
-scoop install versions/zig-dev
-</code></pre><h3>macOS</h3><p><strong>Homebrew</strong><br>最新正式发布版：</p><pre><code>brew install zig
-</code></pre><p><strong>MacPorts</strong></p><pre><code>sudo port install zig
-</code></pre><h3>Linux</h3><p>许多 Linux 包管理器中也提供 Zig。</p><h2 id="source">从源码构建</h2><p>参见 <a href="https://codeberg.org/ziglang/zig#building-from-source">README.md</a>。</p><h1>推荐工具</h1><h2>语法高亮与 LSP</h2><p>所有主流文本编辑器都支持 Zig 语法高亮，有的内置支持，有的需要安装插件。</p><p>如果希望 Zig 与编辑器更深入地集成，可以看看 <a href="https://github.com/zigtools/zls">zigtools/zls</a>。</p><p>如果想了解还有哪些工具，请查看<a href="/intro/tools/">工具</a>一节。</p><h1>运行 Hello World</h1><p>如果安装过程正确完成，现在应该可以在 shell 中调用 Zig 编译器了。<br>下面创建你的第一个 Zig 程序来测试一下！</p><p>进入你存放项目的目录，运行：</p><pre><code class="bash"><span class="constant function">mkdir</span> <span class="constant">hello-world</span>
+<p>然后关闭当前终端，重新打开一个。</p><p>现在你就可以在这个目录里创建软链接别名了，例如：</p><pre><code class="bash"><span class="constant function">cd</span> <span class="constant">~/bin</span>
+<span class="constant function">ln</span> <span class="constant">-s</span> <span class="constant">~/Downloads/zig-0.16.0/zig</span> <span class="constant">zig-0.16.0</span>
+</code></pre>
+<p>你也可以用同样的方式切换管理多个 Zig 版本，例如：</p><pre><code class="bash"><span class="constant function">cd</span> <span class="constant">~/bin</span>
+<span class="constant function">rm</span> <span class="constant">-f</span> <span class="constant">zig</span>
+<span class="constant function">ln</span> <span class="constant">-s</span> <span class="constant">~/Downloads/zig-0.16.0/zig</span> <span class="constant">zig</span>
+</code></pre>
+<p>用这种方式调整软链接时，无需重启终端就能立即生效。</p><h2 id="package-manager">通过包管理器安装</h2><p>系统包管理器里的软件包往往版本过旧，可能打过不需要的补丁，或是用了奇怪的编译配置。</p><p>Zig 系统软件包的主要用途，其实是用来构建其他系统软件包。日常开发更推荐直接<a href="#prebuilt">下载预编译可执行文件</a>，或者<a href="#source">从源码构建</a>。</p><p>另一方面，如果你本身是系统软件包的维护者，别客气——Zig 团队非常乐意协助你的打包工作。我们清楚你的最终目标是打包依赖 Zig 的应用程序，会尽力帮你扫清障碍。</p><h2 id="source">从源码构建</h2><p>请参见 <a href="https://codeberg.org/ziglang/zig#building-from-source">README.md</a>。</p><h1 id="tools">推荐工具</h1><h2 id="ide">IDE 集成</h2><p>主流文本编辑器基本都支持 Zig 语法高亮：有的已经内置，有的装个插件就行。</p><p>如果想让编辑器与 Zig 深度集成，推荐看看 <a href="https://zigtools.org/zls/">ZLS</a>。</p><p>想了解还有哪些好用工具，可以逛逛<a href="/intro/tools/">工具</a>页面。</p><h1 id="hello">运行 Hello World</h1><p>下面我们来创建你的第一个 Zig 程序，测试一下安装是否成功。</p><p>切换到你存放项目的目录，执行：</p><pre><code class="bash"><span class="constant function">mkdir</span> <span class="constant">hello-world</span>
 <span class="constant function">cd</span> <span class="constant">hello-world</span>
 <span class="constant function">zig</span> <span class="constant">init</span>
 </code></pre>
-<p>输出应该是：</p><pre><code>info: created build.zig
+<p>正常情况下会输出：</p><pre><code>info: created build.zig
 info: created build.zig.zon
 info: created src/main.zig
 info: created src/root.zig
 info: see `zig build --help` for a menu of options
-</code></pre><p>接着运行 <code>zig build run</code>，就会编译出可执行文件并运行它，最终输出：</p><pre><code>All your codebase are belong to us.
+</code></pre><p>接着运行 <code>zig build run</code>，就会编译出可执行文件并运行它，最终看到：</p><pre><code>All your codebase are belong to us.
 Run `zig build test` to run the tests.
-</code></pre><p>恭喜，你的 Zig 已经安装好并可以使用了！</p><h1>下一步</h1><p><strong>看看<a href="/intro/">入门</a>部分中的其他资料</strong>，务必找到与你所用 Zig 版本对应的文档（注意：nightly 构建应使用 <code>master</code> 文档），也可以读一读 <a href="https://zig.guide">zig.guide</a>。</p><p>Zig 是一个年轻的项目，遗憾的是，我们暂时还没有能力为所有内容编写详尽的文档和学习资料。因此，遇到困难时可以考虑<a href="/community/">加入现有的某个 Zig 社区</a>寻求帮助，也可以关注 <a href="https://zig.show">Zig SHOWTIME</a> 这类活动。</p><p>最后，如果你喜欢 Zig，并希望帮助加快它的开发，<a href="/zsf/">请考虑向 Zig 软件基金会捐款</a>。</p><img src="/heart.svg" style="vertical-align:middle; margin-right: 5px" alt="heart">.
+</code></pre><p>恭喜，你的 Zig 环境已经跑通了！</p><h1 id="next">下一步</h1><ol><li>浏览<a href="/intro/">入门</a>栏目里的其他资料。</li><li>阅读与你所用 Zig 版本对应的语言参考。</li><li>运行 <code>zig std</code> 打开标准模块（standard module，即 std）的 API 文档，随手留着方便随时查阅。</li><li>遇到问题卡壳时，可以<a href="/community/">加入现有的 Zig 社区</a>寻求帮助。</li></ol><p>最后，如果你认可我们在做的事情，欢迎考虑<a href="/zsf">向 Zig 软件基金会捐款 <img src="/heart.svg" style="vertical-align:middle; margin-right: 5px" alt="heart"></a>。</p>
 
   </div>
 

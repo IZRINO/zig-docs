@@ -1,17 +1,11 @@
 ---
 import { currentDocument, labels } from '../lib/content';
-const { locale, version, id } = currentDocument(Astro.url.pathname);
+const { locale, version } = currentDocument(Astro.url.pathname);
 const t = labels[locale];
 ---
 
 <footer class="document-footer" data-pagefind-ignore>
-  <p>
-    {
-      locale === 'zh-cn' && id.startsWith('intro/') && id !== 'intro/grammar'
-        ? t.officialIntroAttribution
-        : t.attribution
-    }
-  </p>
+  <p>{t.attribution}</p>
   <div>
     <span>{t.disclaimer}</span>
     <a href="https://github.com/IZRINO/zig-docs">{t.repository}</a>

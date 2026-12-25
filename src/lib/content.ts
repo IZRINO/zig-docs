@@ -118,7 +118,7 @@ export const labels = {
     sourceCode: '源码',
     version: '固定版本',
     siteDescription: '语言参考与标准库，中英文对照阅读。',
-    referenceDescription: '从语法、类型与内存模型，到编译期计算和内置函数。',
+    referenceDescription: '从语法、类型与内存模型，到编译时计算和内置函数。',
     libraryDescription: '按模块浏览接口、参数、字段、错误和源码。',
     referenceIndex: '章节索引',
     libraryIndex: '模块索引',
@@ -137,7 +137,6 @@ export const labels = {
     filterModules: '筛选模块',
     noModules: '没有匹配的模块',
     attribution: '基于 Zig 官方文档。中文译文由本项目维护。',
-    officialIntroAttribution: '入门章节使用 Zig 官方简体中文文档。',
     disclaimer: '非官方中文文档',
     repository: '项目仓库',
     viewSource: '查看官方原文',
@@ -176,8 +175,6 @@ export const labels = {
     noModules: 'No matching modules',
     attribution:
       'Based on the official Zig documentation. Chinese translations are maintained by this project.',
-    officialIntroAttribution:
-      'These introduction chapters are sourced from the official Zig Chinese documentation.',
     disclaimer: 'Unofficial Chinese documentation',
     repository: 'Repository',
     viewSource: 'Read the official documentation',

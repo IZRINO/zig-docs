@@ -8,73 +8,63 @@
     "headings": [
       {
         "depth": 2,
-        "slug": "intro-section-1",
-        "text": "Tagged release or development build?"
-      },
-      {
-        "depth": 2,
-        "slug": "intro-section-2",
-        "text": "Installing Zig"
+        "slug": "install",
+        "text": "Installation"
       },
       {
         "depth": 3,
-        "slug": "direct",
-        "text": "Direct download"
+        "slug": "vscode",
+        "text": "Visual Studio Code"
+      },
+      {
+        "depth": 3,
+        "slug": "prebuilt",
+        "text": "Download a Prebuilt Executable"
       },
       {
         "depth": 4,
-        "slug": "intro-section-4",
+        "slug": "version",
+        "text": "Latest Stable Version vs Development Version"
+      },
+      {
+        "depth": 4,
+        "slug": "path-windows",
         "text": "Setting up PATH on Windows"
       },
       {
         "depth": 4,
-        "slug": "intro-section-5",
-        "text": "Setting up PATH on Linux, macOS, BSD"
+        "slug": "path-bash",
+        "text": "Setting up PATH on Bash"
       },
       {
         "depth": 3,
-        "slug": "managers",
-        "text": "Package managers"
-      },
-      {
-        "depth": 4,
-        "slug": "intro-section-7",
-        "text": "Windows"
-      },
-      {
-        "depth": 4,
-        "slug": "intro-section-8",
-        "text": "macOS"
-      },
-      {
-        "depth": 4,
-        "slug": "intro-section-9",
-        "text": "Linux"
+        "slug": "package-manager",
+        "text": "Installation from Package Managers"
       },
       {
         "depth": 3,
         "slug": "source",
-        "text": "Building from source"
+        "text": "Building from Source"
       },
       {
         "depth": 2,
-        "slug": "intro-section-11",
-        "text": "Recommended tools"
+        "slug": "tools",
+        "text": "Recommended Tools"
       },
       {
         "depth": 3,
-        "slug": "intro-section-12",
-        "text": "Syntax Highlighters and LSP"
+        "slug": "ide",
+        "text": "IDE Integration"
       },
       {
         "depth": 2,
-        "slug": "intro-section-13",
+        "slug": "hello",
         "text": "Run Hello World"
       },
       {
         "depth": 2,
-        "slug": "intro-section-14",
-        "text": "Next steps"
+        "slug": "next",
+        "text": "Next Steps"
       }
     ]
   },

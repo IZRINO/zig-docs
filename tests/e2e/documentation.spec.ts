@@ -121,7 +121,7 @@ test('中文入门章节出现在新版概览和侧栏', async ({ page }) => {
     'href',
     'https://ziglang.org/intro/getting-started/',
   );
-  await expect(page.locator('.doc-content .expressive-code')).toHaveCount(12);
+  await expect(page.locator('.doc-content .expressive-code')).toHaveCount(8);
   await expect(
     page.locator('#starlight__sidebar').getByRole('link', { name: '快速入门' }),
   ).toHaveAttribute('href', route);
